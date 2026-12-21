@@ -27,7 +27,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.0.0
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: ^10.3.4
   go_router: ^16.0.0
   # Avatars and banners. The Hub stores an image the account uploads and hands back a content
   # hash, so the app needs a way to get one off the phone — there is no other picker in the
