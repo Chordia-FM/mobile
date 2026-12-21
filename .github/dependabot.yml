@@ -3,8 +3,11 @@
 # move it. `i18n` was in the same state.
 version: 2
 updates:
+  # The root pubspec is the workspace (app and packages share one lockfile), and Dependabot's pub
+  # updater only runs at the workspace root: pointed at /app it failed every week with "Only apply
+  # dependency_services to the root of the workspace".
   - package-ecosystem: pub
-    directory: "/app"
+    directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
