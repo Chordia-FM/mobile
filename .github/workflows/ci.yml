@@ -8,9 +8,16 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+  # Everything once a week, whatever changed: what slipped between the parts `changes` knows, and
+  # the i18n catalogs drift-check compares with, which change in their own repository.
+  schedule:
+    - cron: "20 7 * * 1"
+  # Everything, by hand.
+  workflow_dispatch:
 
+# Per event as well, so the weekly run and a push to main don't cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -22,7 +29,90 @@ permissions:
   contents: read
 
 jobs:
+  # Which parts of the repository changed, so each job below runs only when its own part did.
+  #
+  # A pull request is compared with the commit it branched from. A push to main is compared with the
+  # newest commit of main whose push run passed, not only with the commit before it: a commit whose
+  # run failed or was cancelled is then checked again by the next one instead of slipping through
+  # behind it. A change to anything shared (the pubspecs and their lock, this workflow), to a file not
+  # named below, or on the same branch in i18n runs everything. So does a tag, the weekly run and a run
+  # started by hand.
+  changes:
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-2vcpu-ubuntu-2404' }}
+    permissions:
+      contents: read
+      actions: read # this workflow's earlier runs
+    outputs:
+      analyze: ${{ steps.parts.outputs.analyze }}
+      test: ${{ steps.parts.outputs.test }}
+      drift: ${{ steps.parts.outputs.drift }}
+      build: ${{ steps.parts.outputs.build }}
+    steps:
+      # Every commit and folder but no file's contents: all that `git diff --name-only` reads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+      - id: parts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.head_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          declare -A run=([analyze]=false [test]=false [drift]=false [build]=false)
+          everything() {
+            echo "Everything runs: $1"
+            for p in "${!run[@]}"; do echo "$p=true"; done >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request)
+              for s in i18n; do
+                if git ls-remote --exit-code --heads "https://github.com/chordia-fm/$s.git" "refs/heads/$BRANCH" >/dev/null 2>&1; then
+                  everything "$s has a branch $BRANCH too"
+                fi
+              done
+              since=$(git merge-base "$BASE" "$TIP") || everything "no commit in common with main" ;;
+            push)
+              [ "$GITHUB_REF_TYPE" = branch ] || everything "a tag"
+              { [ -n "${BEFORE//0/}" ] && git merge-base --is-ancestor "$BEFORE" "$TIP"; } || everything "a new or rewritten branch"
+              since=""
+              for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha'); do
+                if git merge-base --is-ancestor "$sha" "$TIP" 2>/dev/null; then since=$sha; break; fi
+              done
+              [ -n "$since" ] || everything "no earlier commit of $GITHUB_REF_NAME passed" ;;
+            *) everything "$EVENT" ;;
+          esac
+          changed=$(git diff --name-only --no-renames "$since" "$TIP") || everything "git diff failed"
+          echo "Changed since $since:"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            echo "  $f"
+            case "$f" in
+              # iOS has no job yet.
+              *.md|LICENSE|.gitignore|*/.gitignore|app/ios/*|.github/dependabot.yml) ;;
+              pubspec.yaml|*/pubspec.yaml|pubspec.lock) everything "$f" ;;
+              packages/*/test/*|app/test/*) run[analyze]=true; run[test]=true ;;
+              # What drift-check regenerates, or reads to regenerate it.
+              app/assets/i18n/*|app/lib/i18n/*|packages/chordia_api/*|packages/chordia_db/*) run[analyze]=true; run[test]=true; run[drift]=true; run[build]=true ;;
+              tool/*) run[analyze]=true; run[drift]=true ;;
+              packages/*|app/lib/*) run[analyze]=true; run[test]=true; run[build]=true ;;
+              app/assets/*) run[test]=true; run[build]=true ;;
+              app/android/*|app/.metadata|env/*) run[build]=true ;;
+              analysis_options.yaml) run[analyze]=true ;;
+              *) everything "$f" ;;
+            esac
+          done <<< "$changed"
+          for p in "${!run[@]}"; do echo "$p=${run[$p]}"; done | tee -a "$GITHUB_OUTPUT"
+
   analyze:
+    needs: changes
+    if: needs.changes.outputs.analyze == 'true'
     # A pull request from a fork runs on GitHub's own machines, which are free for a public repository.
     # The rest runs on our machines when the repository variable CI_RUNNER names them (they turn a fork's
     # jobs away by themselves), and on Blacksmith's without it.
@@ -39,6 +129,8 @@ jobs:
       - run: flutter analyze
 
   test:
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,6 +162,8 @@ jobs:
         working-directory: app
 
   drift-check:
+    needs: changes
+    if: needs.changes.outputs.drift == 'true'
     # Generated code and synced locale assets are committed, so a change that was never regenerated
     # is a diff here rather than a surprise at runtime.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
@@ -111,6 +205,8 @@ jobs:
         run: git diff --exit-code
 
   build:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
