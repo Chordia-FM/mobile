@@ -138,3 +138,5 @@ Regional catalogs carry only their overrides; lookup falls through to the base l
 the media-playback foreground service, the media browser service for Android Auto, the deep-link
 scheme for browser sign-in, the loopback cleartext exemption the audio proxy needs — none of which
 survives a `flutter create`.
+
+CI runs only the jobs whose part of the repository a change touches; see `changes` in `.github/workflows/ci.yml`.
