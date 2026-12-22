@@ -2,6 +2,8 @@
 ///
 /// Only things that genuinely differ per build live here. Anything a user can change — which hub
 /// they sign in to, their quality tier, their language — is runtime state, not configuration.
+///
+/// (A throwaway line for a CI demo.)
 class AppConfig {
   const AppConfig({
     required this.flavor,
