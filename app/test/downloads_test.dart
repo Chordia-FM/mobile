@@ -201,14 +201,15 @@ void main() {
         reason: 'two still waiting for a slot',
       );
 
-      // Let each pair finish; the next pair starts as slots free.
-      for (var round = 0; round < 4; round++) {
+      // Let each pair finish; the next pair starts as slots free. Let go again until the queue is
+      // empty: a body that opens after the last release would be held for good, and how soon the
+      // next pair opens is up to the machine.
+      await settleUntil(() async {
         await library.releaseAll();
-        await pumpEventQueue(times: 30);
-      }
-      await settleUntilSaved(4);
+        return (await db.downloadTasksDao.all()).isEmpty;
+      });
       expect(library.calls, hasLength(4));
-      expect(await db.downloadTasksDao.all(), isEmpty);
+      expect(await db.downloadsDao.count(), 4);
     });
 
     test('a cancel mid-flight leaves no half file behind', () async {
