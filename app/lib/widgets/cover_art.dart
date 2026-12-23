@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../app/providers.dart';
@@ -198,9 +198,8 @@ class _Placeholder extends StatelessWidget {
                 size: size / 3,
                 // `text-foreground/30`, and deliberately not an accent role: the glyph is the one
                 // mark on the tile that has to stay legible whatever the wash under it is doing.
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.3),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.3),
               ),
             )
           : const SizedBox.expand(),

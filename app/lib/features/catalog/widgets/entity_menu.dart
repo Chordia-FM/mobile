@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -63,8 +63,10 @@ class MenuTarget {
 }
 
 /// A row that draws itself, for the few whose label depends on live state the menu does not own.
-typedef MenuRowBuilder =
-    Widget Function(BuildContext context, VoidCallback close);
+typedef MenuRowBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback close,
+);
 
 @immutable
 class MenuAction {
@@ -145,8 +147,10 @@ class EntityMenu {
 /// "Save" or "Remove" depending on a provider that can settle while the sheet is open. [page] is
 /// the context UNDER the sheet — the sheet's own dies with the pop, so anything that outlives it (a
 /// snack bar, a navigation, another sheet) has to run against the page.
-typedef EntityMenuBuilder =
-    EntityMenu Function(BuildContext page, WidgetRef ref);
+typedef EntityMenuBuilder = EntityMenu Function(
+  BuildContext page,
+  WidgetRef ref,
+);
 
 /// Opens an entity's actions.
 ///

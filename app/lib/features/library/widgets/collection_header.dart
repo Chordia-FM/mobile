@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../data/accent/accent_scope.dart';
@@ -195,9 +195,8 @@ class CollectionHeader extends StatelessWidget {
       // `display-title break-words font-bold text-3xl`. The class is the serif, so this reads the
       // `displayMedium` slot rather than restating `text-3xl` in the sans — `.display-title` is on
       // 19 elements on the web and every one is a page H1, which is exactly what this is.
-      style: Theme.of(
-        context,
-      ).textTheme.displayMedium?.copyWith(color: scheme.onSurface),
+      style: Theme.of(context).textTheme.displayMedium
+          ?.copyWith(color: scheme.onSurface),
     );
 
     return Padding(

@@ -1,5 +1,5 @@
 import 'package:chordia_api/chordia_api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -221,9 +221,8 @@ class _BadgeCard extends ConsumerWidget {
         t(SocialKeys.badgesDirectoryRemaining, {'count': remaining}),
       if (entry.availableUntil case final until?)
         t(SocialKeys.badgesDirectoryUntil, {
-          'date': DateFormat.yMMMd(
-            ref.watch(translationsProvider).locale,
-          ).format(DateTime.fromMillisecondsSinceEpoch(until)),
+          'date': DateFormat.yMMMd(ref.watch(translationsProvider).locale)
+              .format(DateTime.fromMillisecondsSinceEpoch(until)),
         }),
     ];
     return parts.join(' · ');

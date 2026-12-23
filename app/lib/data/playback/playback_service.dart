@@ -16,14 +16,13 @@ import 'source_resolver.dart';
 /// sender: durability, batching and backoff are the service's business, while *whether this play is
 /// worth recording at all* is the app's. Separating them is also what lets the wiring from a
 /// playhead sample to a stored event be tested without a database.
-typedef PlayRecorder =
-    Future<void> Function(
-      PlayerTrack track, {
-      required int startedAt,
-      required int msPlayed,
-      PlayContext? context,
-      PlaybackSource source,
-    });
+typedef PlayRecorder = Future<void> Function(
+  PlayerTrack track, {
+  required int startedAt,
+  required int msPlayed,
+  PlayContext? context,
+  PlaybackSource source,
+});
 
 /// Asks the durable queue to try delivering whatever it holds.
 typedef ScrobbleFlusher = Future<void> Function({bool force});
@@ -84,16 +83,15 @@ class PlaybackPreferences {
     this.scrobble = true,
   });
 
-  factory PlaybackPreferences.from(
-    UserSettings? settings,
-  ) => PlaybackPreferences(
-    quality: settings?.streamingQuality ?? QualityProfile.original,
-    normalizeVolume: settings?.normalizeVolume ?? false,
-    // Defaulting on matches the Hub, and matters more than the other two: a play that is not
-    // recorded is gone, while a play recorded against a listener who later turns scrobbling
-    // off is one row they can delete.
-    scrobble: settings?.scrobble ?? true,
-  );
+  factory PlaybackPreferences.from(UserSettings? settings) =>
+      PlaybackPreferences(
+        quality: settings?.streamingQuality ?? QualityProfile.original,
+        normalizeVolume: settings?.normalizeVolume ?? false,
+        // Defaulting on matches the Hub, and matters more than the other two: a play that is not
+        // recorded is gone, while a play recorded against a listener who later turns scrobbling
+        // off is one row they can delete.
+        scrobble: settings?.scrobble ?? true,
+      );
 
   final QualityProfile quality;
   final bool normalizeVolume;

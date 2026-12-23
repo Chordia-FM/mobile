@@ -143,27 +143,24 @@ void main() {
   group('probe candidates', () {
     test('the typed origin is tried first, then the api. host', () {
       expect(
-        probeCandidates(
-          Uri.parse('https://chordia.dev'),
-        ).map((u) => u.toString()),
+        probeCandidates(Uri.parse('https://chordia.dev'))
+            .map((u) => u.toString()),
         ['https://chordia.dev', 'https://api.chordia.dev'],
       );
     });
 
     test('an api. host falls back to the bare host', () {
       expect(
-        probeCandidates(
-          Uri.parse('https://api.chordia.dev'),
-        ).map((u) => u.toString()),
+        probeCandidates(Uri.parse('https://api.chordia.dev'))
+            .map((u) => u.toString()),
         ['https://api.chordia.dev', 'https://chordia.dev'],
       );
     });
 
     test('the port is carried onto the alternate candidate', () {
       expect(
-        probeCandidates(
-          Uri.parse('http://nas.local:8080'),
-        ).map((u) => u.toString()),
+        probeCandidates(Uri.parse('http://nas.local:8080'))
+            .map((u) => u.toString()),
         ['http://nas.local:8080', 'http://api.nas.local:8080'],
       );
     });

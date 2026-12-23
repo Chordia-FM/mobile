@@ -130,20 +130,23 @@ void main() {
   }
 
   group('what the system is told', () {
-    test('a started track becomes the media item, with local artwork', () async {
-      // The notification's art is fetched by native code that cannot use our pinned client, so a
-      // file:// URI is the only kind that works against a self-hosted server.
-      controller.playQueue([t('a')]);
-      await settle();
+    test(
+      'a started track becomes the media item, with local artwork',
+      () async {
+        // The notification's art is fetched by native code that cannot use our pinned client, so a
+        // file:// URI is the only kind that works against a self-hosted server.
+        controller.playQueue([t('a')]);
+        await settle();
 
-      final item = handler.mediaItem.value!;
-      expect(item.title, 'Title a');
-      expect(item.artist, 'Artist a');
-      expect(item.album, 'Album');
-      expect(item.duration, const Duration(milliseconds: 200000));
-      expect(item.artUri!.scheme, 'file');
-      expect(item.extras!['trackId'], 'a');
-    });
+        final item = handler.mediaItem.value!;
+        expect(item.title, 'Title a');
+        expect(item.artist, 'Artist a');
+        expect(item.album, 'Album');
+        expect(item.duration, const Duration(milliseconds: 200000));
+        expect(item.artUri!.scheme, 'file');
+        expect(item.extras!['trackId'], 'a');
+      },
+    );
 
     test(
       'the collapsed controls are previous, play/pause, next in that order',

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:chordia_api/chordia_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../data/art/art_cache.dart';
@@ -179,9 +179,8 @@ class _TrackStats extends ConsumerWidget {
     final locale = ref.read(translationsProvider).locale;
     String? date(int? epochMillis) => epochMillis == null
         ? null
-        : DateFormat.yMMMd(
-            locale,
-          ).format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
+        : DateFormat.yMMMd(locale)
+              .format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
 
     final first = date(stats.firstPlayed);
     final last = date(stats.lastPlayed);

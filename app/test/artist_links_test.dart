@@ -1,9 +1,9 @@
 import 'package:chordia_api/chordia_api.dart' show ArtistRef;
 import 'package:chordia_mobile/features/catalog/widgets/artist_links.dart';
 import 'package:chordia_sync/chordia_sync.dart' show TrackArtist;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A tab holding the links, with the artist page they reach underneath it.
 ///

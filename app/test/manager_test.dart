@@ -14,10 +14,10 @@ import 'package:chordia_mobile/features/manager/data/manager_providers.dart';
 import 'package:chordia_mobile/features/manager/widgets/coverage_view.dart';
 import 'package:chordia_mobile/i18n/keys.g.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Loaded once, in real async: `testWidgets` runs inside a fake-async zone where an asset read
 /// never completes, so the catalogs have to be in hand before the first pump.
@@ -181,36 +181,39 @@ void main() {
       );
     });
 
-    test('a refused write puts the checkbox back and keeps the reason', () async {
-      final api =
-          _FakeManagerApi(
-              _summary(ownedRgs: 7, totalRgs: 10, libraries: const ['lib-a']),
-              visibleLibraryIds: {'lib-a'},
-            )
-            ..failWrites = const ApiException(
-              status: 500,
-              title: 'Nope',
-              method: 'PUT',
-              path: '/v1/manager/coverage/exclusions',
-            );
-      final container = _container(api);
-      addTearDown(container.dispose);
-      await container.read(coverageControllerProvider.future);
+    test(
+      'a refused write puts the checkbox back and keeps the reason',
+      () async {
+        final api =
+            _FakeManagerApi(
+                _summary(ownedRgs: 7, totalRgs: 10, libraries: const ['lib-a']),
+                visibleLibraryIds: {'lib-a'},
+              )
+              ..failWrites = const ApiException(
+                status: 500,
+                title: 'Nope',
+                method: 'PUT',
+                path: '/v1/manager/coverage/exclusions',
+              );
+        final container = _container(api);
+        addTearDown(container.dispose);
+        await container.read(coverageControllerProvider.future);
 
-      final controller = container.read(coverageControllerProvider.notifier);
-      expect(await controller.setExcluded('lib-a', excluded: true), isFalse);
+        final controller = container.read(coverageControllerProvider.notifier);
+        expect(await controller.setExcluded('lib-a', excluded: true), isFalse);
 
-      // Not merely "something": the exact state from before the tap. Without the reason kept, the
-      // revert is indistinguishable from a tap that never registered.
-      expect(
-        container
-            .read(coverageControllerProvider)
-            .requireValue
-            .excludedLibraryIds,
-        isEmpty,
-      );
-      expect((controller.failure as ApiException?)?.title, 'Nope');
-    });
+        // Not merely "something": the exact state from before the tap. Without the reason kept, the
+        // revert is indistinguishable from a tap that never registered.
+        expect(
+          container
+              .read(coverageControllerProvider)
+              .requireValue
+              .excludedLibraryIds,
+          isEmpty,
+        );
+        expect((controller.failure as ApiException?)?.title, 'Nope');
+      },
+    );
   });
 
   group('the admin gate', () {

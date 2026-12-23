@@ -13,8 +13,9 @@ import 'fingerprint.dart';
 ///
 /// A function rather than a `HubClient` so the service can be exercised without a live Hub, and so
 /// the app decides which Hub a play belongs to — the client is per-hub and the queue is not.
-typedef ScrobbleBatchSender =
-    Future<ScrobbleBatchResponse> Function(List<ListeningEvent> events);
+typedef ScrobbleBatchSender = Future<ScrobbleBatchResponse> Function(
+  List<ListeningEvent> events,
+);
 
 /// Delivers one `POST /v1/me/now-playing`.
 typedef NowPlayingSender = Future<void> Function(NowPlayingReport report);

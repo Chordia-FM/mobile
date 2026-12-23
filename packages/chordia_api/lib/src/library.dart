@@ -44,9 +44,9 @@ class LibraryClient {
       url: _url('/v1/libraries'),
       headers: _auth,
     );
-    return asList(
-      json,
-    ).map((e) => LibrarySummary.fromJson(asObject(e))).toList();
+    return asList(json)
+        .map((e) => LibrarySummary.fromJson(asObject(e)))
+        .toList();
   }
 
   Future<List<Track>> tracks(

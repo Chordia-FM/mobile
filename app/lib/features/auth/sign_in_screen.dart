@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/providers.dart';
@@ -301,9 +301,8 @@ class _Divider extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: ChordiaColors.mutedForeground),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: ChordiaColors.mutedForeground),
         ),
       ),
       const Expanded(child: Divider()),

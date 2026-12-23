@@ -1,6 +1,6 @@
 import 'package:chordia_api/chordia_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../data/art/art_cache.dart';
@@ -229,9 +229,8 @@ class _AddToPlaylistSheetState extends ConsumerState<_AddToPlaylistSheet> {
     } on Object {
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t(PlaylistsKeys.addError))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t(PlaylistsKeys.addError))));
     }
   }
 }

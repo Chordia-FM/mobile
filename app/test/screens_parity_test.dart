@@ -13,10 +13,10 @@ import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
 import 'package:chordia_mobile/widgets/tokens.dart';
 import 'package:chordia_sync/chordia_sync.dart' show AlbumContext;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 /// The per-screen omissions against the web client, each fixed and each pinned here.
@@ -57,15 +57,16 @@ void main() {
       expect(liked.toggled, ['t1']);
     });
 
-    testWidgets('the heart takes the duration cell, as the web phone row does', (
-      tester,
-    ) async {
-      await _pumpTracks(tester, _FakeLiked(const {}));
+    testWidgets(
+      'the heart takes the duration cell, as the web phone row does',
+      (tester) async {
+        await _pumpTracks(tester, _FakeLiked(const {}));
 
-      // `hidden … sm:block` on the web (TrackList.tsx:798): keeping both cost ~210px of a 310px
-      // row. If the duration comes back, the heart is what gets squeezed out.
-      expect(find.text('3:00'), findsNothing);
-    });
+        // `hidden … sm:block` on the web (TrackList.tsx:798): keeping both cost ~210px of a 310px
+        // row. If the duration comes back, the heart is what gets squeezed out.
+        expect(find.text('3:00'), findsNothing);
+      },
+    );
   });
 
   group('a discography is collapsed and filterable', () {

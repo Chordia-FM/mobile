@@ -7,8 +7,8 @@ import 'package:chordia_mobile/widgets/cover_art.dart';
 import 'package:chordia_mobile/widgets/states.dart';
 import 'package:chordia_mobile/widgets/surface.dart';
 import 'package:chordia_mobile/widgets/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The rules that keep the phone reading as the same product as the web client.
 ///

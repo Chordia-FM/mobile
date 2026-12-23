@@ -16,25 +16,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('network class', () {
-    test('cellular alone is metered; an unmetered link alongside it is not', () {
-      expect(NetworkStatus.from([ConnectivityResult.mobile]).metered, isTrue);
-      // Android keeps cellular up while Wi-Fi associates. Treating that overlap as metered would
-      // cap the tier for the seconds either side of every walk through a front door.
-      expect(
-        NetworkStatus.from([
-          ConnectivityResult.mobile,
-          ConnectivityResult.wifi,
-        ]).metered,
-        isFalse,
-      );
-      expect(
-        NetworkStatus.from([ConnectivityResult.none]),
-        NetworkStatus.offline,
-      );
-      // Nothing reported at all is not evidence of anything, and guessing "offline" would refuse
-      // to stream on a device that is perfectly connected.
-      expect(NetworkStatus.from(const []), NetworkStatus.unknown);
-    });
+    test(
+      'cellular alone is metered; an unmetered link alongside it is not',
+      () {
+        expect(NetworkStatus.from([ConnectivityResult.mobile]).metered, isTrue);
+        // Android keeps cellular up while Wi-Fi associates. Treating that overlap as metered would
+        // cap the tier for the seconds either side of every walk through a front door.
+        expect(
+          NetworkStatus.from([
+            ConnectivityResult.mobile,
+            ConnectivityResult.wifi,
+          ]).metered,
+          isFalse,
+        );
+        expect(
+          NetworkStatus.from([ConnectivityResult.none]),
+          NetworkStatus.offline,
+        );
+        // Nothing reported at all is not evidence of anything, and guessing "offline" would refuse
+        // to stream on a device that is perfectly connected.
+        expect(NetworkStatus.from(const []), NetworkStatus.unknown);
+      },
+    );
   });
 
   group('quality ceiling', () {
@@ -179,44 +182,49 @@ void main() {
   });
 
   group('scrobbles', () {
-    test('crossing the listening threshold records one play and flushes', () async {
-      final engine = _FakeEngine();
-      final queue = QueueController(newQid: () => 'qid-1');
-      final recorder = _RecordedPlays();
-      final service = _service(engine: engine, queue: queue, plays: recorder);
-      service.start();
+    test(
+      'crossing the listening threshold records one play and flushes',
+      () async {
+        final engine = _FakeEngine();
+        final queue = QueueController(newQid: () => 'qid-1');
+        final recorder = _RecordedPlays();
+        final service = _service(engine: engine, queue: queue, plays: recorder);
+        service.start();
 
-      final track = _track(durationMs: 120000);
-      queue.playQueue([track], context: const AlbumContext(id: 'a', name: 'A'));
-      // The handler resolves the source and loads it; let that settle before sampling.
-      await pumpEventQueue();
+        final track = _track(durationMs: 120000);
+        queue.playQueue([
+          track,
+        ], context: const AlbumContext(id: 'a', name: 'A'));
+        // The handler resolves the source and loads it; let that settle before sampling.
+        await pumpEventQueue();
 
-      // Half of two minutes is the threshold, so a minute of playhead earns exactly one scrobble.
-      for (var ms = 1000; ms <= 61000; ms += 1000) {
-        engine.emit(Duration(milliseconds: ms));
-      }
-      await pumpEventQueue();
+        // Half of two minutes is the threshold, so a minute of playhead earns exactly one scrobble.
+        for (var ms = 1000; ms <= 61000; ms += 1000) {
+          engine.emit(Duration(milliseconds: ms));
+        }
+        await pumpEventQueue();
 
-      expect(recorder.plays, hasLength(1));
-      final play = recorder.plays.single;
-      expect(play.track.id, track.id);
-      expect(play.msPlayed, greaterThanOrEqualTo(60000));
-      // The context travels with the play: `listening_events.playlist_id` is append-only, so a
-      // play attributed to nothing can never be attributed later.
-      expect(play.context, const AlbumContext(id: 'a', name: 'A'));
-      // Recorded first, then delivery attempted — never the other way round.
-      expect(recorder.flushes, greaterThanOrEqualTo(1));
+        expect(recorder.plays, hasLength(1));
+        final play = recorder.plays.single;
+        expect(play.track.id, track.id);
+        expect(play.msPlayed, greaterThanOrEqualTo(60000));
+        // The context travels with the play: `listening_events.playlist_id` is append-only, so a
+        // play attributed to nothing can never be attributed later.
+        expect(play.context, const AlbumContext(id: 'a', name: 'A'));
+        // Recorded first, then delivery attempted — never the other way round.
+        expect(recorder.flushes, greaterThanOrEqualTo(1));
 
-      // Past the threshold the latch is spent: further samples must not bill a second play.
-      for (var ms = 62000; ms <= 90000; ms += 1000) {
-        engine.emit(Duration(milliseconds: ms));
-      }
-      await pumpEventQueue();
-      expect(recorder.plays, hasLength(1));
+        // Past the threshold the latch is spent: further samples must not bill a second play.
+        for (var ms = 62000; ms <= 90000; ms += 1000) {
+          engine.emit(Duration(milliseconds: ms));
+        }
+        await pumpEventQueue();
+        expect(recorder.plays, hasLength(1));
 
-      await service.dispose();
-      await queue.dispose();
-    });
+        await service.dispose();
+        await queue.dispose();
+      },
+    );
 
     test('a listener with scrobbling off records nothing', () async {
       final engine = _FakeEngine();

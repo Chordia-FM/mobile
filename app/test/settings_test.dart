@@ -149,9 +149,9 @@ void main() {
       // before it reaches the Hub.
       final base = _settings();
       expect(
-        const SettingsPatch(
-          crossfadeSeconds: 40,
-        ).applyTo(base).crossfadeSeconds,
+        const SettingsPatch(crossfadeSeconds: 40)
+            .applyTo(base)
+            .crossfadeSeconds,
         maxCrossfadeSeconds,
       );
       expect(

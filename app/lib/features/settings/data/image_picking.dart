@@ -22,8 +22,10 @@ class PickedImage {
 /// A function type rather than a class so a widget test can hand the screen a picked file without
 /// a plugin: the test binding answers every platform channel with an error, and a real
 /// `ImagePicker` call inside a test would fail on the channel rather than on anything under test.
-typedef PickImage =
-    Future<PickedImage?> Function({required int maxWidth, bool allowAnimated});
+typedef PickImage = Future<PickedImage?> Function({
+  required int maxWidth,
+  bool allowAnimated,
+});
 
 /// Image types that carry an animation. Everything else is a still.
 ///

@@ -11,10 +11,10 @@ import 'package:chordia_mobile/features/search/widgets/result_row.dart';
 import 'package:chordia_mobile/i18n/keys.g.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Whether the rows that HAVE a menu actually raise it.
 ///
@@ -229,31 +229,37 @@ void main() {
     expect(find.byType(EntityMenuGesture), findsNothing);
   });
 
-  group('a playlist reaches its own figures only when a host can show them', () {
-    testWidgets('the row is absent without one', (tester) async {
-      final menu = await _buildMenu(
-        tester,
-        (page, ref) =>
-            playlistMenu(page, ref, const PlaylistLike(id: 'pl-1', name: 'X')),
-      );
-      // A playlist is not an `EntityKind`, so `/v1/insights/entity` cannot answer for one: the
-      // figures come from the playlist's own endpoint and the host renders them.
-      expect(menu.has('stats'), isFalse);
-    });
+  group(
+    'a playlist reaches its own figures only when a host can show them',
+    () {
+      testWidgets('the row is absent without one', (tester) async {
+        final menu = await _buildMenu(
+          tester,
+          (page, ref) => playlistMenu(
+            page,
+            ref,
+            const PlaylistLike(id: 'pl-1', name: 'X'),
+          ),
+        );
+        // A playlist is not an `EntityKind`, so `/v1/insights/entity` cannot answer for one: the
+        // figures come from the playlist's own endpoint and the host renders them.
+        expect(menu.has('stats'), isFalse);
+      });
 
-    testWidgets('and present with one', (tester) async {
-      final menu = await _buildMenu(
-        tester,
-        (page, ref) => playlistMenu(
-          page,
-          ref,
-          const PlaylistLike(id: 'pl-1', name: 'X'),
-          onStats: () {},
-        ),
-      );
-      expect(menu.has('stats'), isTrue);
-    });
-  });
+      testWidgets('and present with one', (tester) async {
+        final menu = await _buildMenu(
+          tester,
+          (page, ref) => playlistMenu(
+            page,
+            ref,
+            const PlaylistLike(id: 'pl-1', name: 'X'),
+            onStats: () {},
+          ),
+        );
+        expect(menu.has('stats'), isTrue);
+      });
+    },
+  );
 }
 
 Future<EntityMenu> _buildMenu(

@@ -136,21 +136,18 @@ void main() {
       );
     });
 
-    test(
-      'a pinned client rejects a publicly trusted certificate it was not pinned to',
-      () async {
-        // The empty trust store is what makes this true: without it, a CA-signed certificate for the
-        // host would pass chain validation and never reach the pin check at all.
-        final factory = PinnedHttpClientFactory();
-        final pin = CertFingerprint.ofDer(derOfPem(certA.readAsStringSync()));
-        final client = factory.pinnedTo(pin);
-        addTearDown(() => client.close(force: true));
+    test('a pinned client rejects a publicly trusted certificate it was not pinned to', () async {
+      // The empty trust store is what makes this true: without it, a CA-signed certificate for the
+      // host would pass chain validation and never reach the pin check at all.
+      final factory = PinnedHttpClientFactory();
+      final pin = CertFingerprint.ofDer(derOfPem(certA.readAsStringSync()));
+      final client = factory.pinnedTo(pin);
+      addTearDown(() => client.close(force: true));
 
-        await expectLater(
-          get(client, Uri.parse('https://example.com/')),
-          throwsA(isA<HandshakeException>()),
-        );
-      },
-    );
+      await expectLater(
+        get(client, Uri.parse('https://example.com/')),
+        throwsA(isA<HandshakeException>()),
+      );
+    });
   });
 }

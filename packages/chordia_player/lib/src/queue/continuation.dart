@@ -64,8 +64,9 @@ class ContinuationPage {
 
 /// Fetches one page of a station. Injected so a test can answer instantly, deterministically, and
 /// without a network.
-typedef ContinuationFetcher =
-    Future<ContinuationPage> Function(ContinuationRequest request);
+typedef ContinuationFetcher = Future<ContinuationPage> Function(
+  ContinuationRequest request,
+);
 
 /// Which station should carry on from [context], seeding on [lastTrackId] when the context names
 /// no entity of its own. Null when there is nothing to build a station from at all.

@@ -10,7 +10,7 @@
 /// nothing in this file is allowed to be invented.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/accent/oklab.dart';
 

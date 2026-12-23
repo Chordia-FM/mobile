@@ -333,25 +333,28 @@ void main() {
       expect(controller.downgraded, isFalse);
     });
 
-    test('a higher ceiling takes effect now rather than one rung at a time', () {
-      // Starting at `high` — a metered link's cap — so that lifting the ceiling is a real move.
-      // Re-selecting the ceiling you already have is deliberately a no-op here; that is what
-      // `restore` is for, and the test above covers it.
-      final controller = AdaptiveQualityController(
-        selected: QualityProfile.high,
-      );
-      warmUp(controller);
-      feed(controller, 3, (_) => tick(starving: true));
-      expect(controller.profile, QualityProfile.normal);
+    test(
+      'a higher ceiling takes effect now rather than one rung at a time',
+      () {
+        // Starting at `high` — a metered link's cap — so that lifting the ceiling is a real move.
+        // Re-selecting the ceiling you already have is deliberately a no-op here; that is what
+        // `restore` is for, and the test above covers it.
+        final controller = AdaptiveQualityController(
+          selected: QualityProfile.high,
+        );
+        warmUp(controller);
+        feed(controller, 3, (_) => tick(starving: true));
+        expect(controller.profile, QualityProfile.normal);
 
-      // Walking onto Wi-Fi: waiting three seconds a rung while the UI says "the connection can't
-      // keep up" reads as the setting being ignored.
-      expect(
-        controller.setCeiling(QualityProfile.original),
-        QualityProfile.original,
-      );
-      expect(controller.downgraded, isFalse);
-    });
+        // Walking onto Wi-Fi: waiting three seconds a rung while the UI says "the connection can't
+        // keep up" reads as the setting being ignored.
+        expect(
+          controller.setCeiling(QualityProfile.original),
+          QualityProfile.original,
+        );
+        expect(controller.downgraded, isFalse);
+      },
+    );
 
     test('auto-downgrade off means the controller only ever reports', () {
       final controller = AdaptiveQualityController(

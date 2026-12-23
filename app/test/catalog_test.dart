@@ -7,10 +7,10 @@ import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
 import 'package:chordia_sync/chordia_sync.dart'
     show AlbumContext, PlayContext, PlayerTrack;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Loaded once, in real async: `testWidgets` runs inside a fake-async zone where a real asset read
 /// never completes, so the catalogs have to be in hand before the first pump.
@@ -127,11 +127,11 @@ void main() {
       // The whole list, not the tapped row: an album has to keep playing after the song you
       // started it from.
       expect(player.queue, isNotNull);
-      expect(
-        player.queue!.map((entry) => entry.id),
-        ['t1', 't2', 't3'],
-        reason: 'the queue is the list, not the tapped row',
-      );
+      expect(player.queue!.map((entry) => entry.id), [
+        't1',
+        't2',
+        't3',
+      ], reason: 'the queue is the list, not the tapped row');
       expect(player.startIndex, 2);
       // Attribution: this is what "Playing from" reads and what the scrobble is credited to.
       expect(player.context, const AlbumContext(id: 'al-1', name: 'The Album'));

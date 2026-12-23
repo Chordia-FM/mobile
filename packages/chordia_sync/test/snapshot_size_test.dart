@@ -72,19 +72,16 @@ void main() {
       expect(ahead, greaterThan(index));
     });
 
-    test(
-      'a queue near the end of the list keeps the tail rather than overrunning it',
-      () {
-        final snapshot = hugeSnapshot(currentIndex: 5999);
-        final fitted = PlayerSyncProtocol.fitSnapshot(snapshot);
+    test('a queue near the end of the list keeps the tail rather than overrunning it', () {
+      final snapshot = hugeSnapshot(currentIndex: 5999);
+      final fitted = PlayerSyncProtocol.fitSnapshot(snapshot);
 
-        expect(
-          fitted.snapshot.queue[fitted.snapshot.currentIndex].id,
-          'track-5999',
-        );
-        expect(fitted.snapshot.queue.last.id, 'track-5999');
-      },
-    );
+      expect(
+        fitted.snapshot.queue[fitted.snapshot.currentIndex].id,
+        'track-5999',
+      );
+      expect(fitted.snapshot.queue.last.id, 'track-5999');
+    });
 
     test('dropping the history alone is preferred to trimming the queue', () {
       final snapshot = testSnapshot(

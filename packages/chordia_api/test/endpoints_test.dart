@@ -172,11 +172,10 @@ void main() {
 
     expect(hub.only.method, 'POST');
     expect(hub.only.path, '/v1/playlists');
-    expect(
-      jsonDecode(hub.only.body),
-      {'name': 'Late nights', 'visibility': 'unlisted'},
-      reason: 'the absent description is omitted, not sent as null',
-    );
+    expect(jsonDecode(hub.only.body), {
+      'name': 'Late nights',
+      'visibility': 'unlisted',
+    }, reason: 'the absent description is omitted, not sent as null');
     expect(created.id, 'p-1');
     expect(created.visibility, PlaylistVisibility.unlisted);
   });
@@ -223,22 +222,25 @@ void main() {
       expect(signedIn.auth.user.handle, 'kanin');
     });
 
-    test('decodes the 2FA-challenge branch the schema does not describe', () async {
-      // Same status, same content type, a completely different shape. Decoding this as an
-      // AuthResponse — which is all the OpenAPI document promises — throws on the missing `tokens`
-      // and the user is told their login failed instead of being asked for a code.
-      hub.reply = (
-        status: 200,
-        body: {'mfa_required': true, 'mfa_token': 'challenge-1'},
-      );
+    test(
+      'decodes the 2FA-challenge branch the schema does not describe',
+      () async {
+        // Same status, same content type, a completely different shape. Decoding this as an
+        // AuthResponse — which is all the OpenAPI document promises — throws on the missing `tokens`
+        // and the user is told their login failed instead of being asked for a code.
+        hub.reply = (
+          status: 200,
+          body: {'mfa_required': true, 'mfa_token': 'challenge-1'},
+        );
 
-      final outcome = await client.login(
-        const LoginRequest(email: 'im@kanin.dev', password: 'hunter2'),
-      );
+        final outcome = await client.login(
+          const LoginRequest(email: 'im@kanin.dev', password: 'hunter2'),
+        );
 
-      expect(outcome, isA<LoginNeedsMfa>());
-      expect((outcome as LoginNeedsMfa).mfaToken, 'challenge-1');
-    });
+        expect(outcome, isA<LoginNeedsMfa>());
+        expect((outcome as LoginNeedsMfa).mfaToken, 'challenge-1');
+      },
+    );
   });
 
   test('the scrobble batch keeps its colon in the path', () async {
@@ -261,10 +263,11 @@ void main() {
     await client.followUser('odd/handle');
 
     expect(hub.only.path, '/v1/users/odd%2Fhandle/follow');
-    expect(
-      hub.only.segments,
-      ['v1', 'users', 'odd/handle', 'follow'],
-      reason: 'the slash stays inside the handle instead of adding a segment',
-    );
+    expect(hub.only.segments, [
+      'v1',
+      'users',
+      'odd/handle',
+      'follow',
+    ], reason: 'the slash stays inside the handle instead of adding a segment');
   });
 }

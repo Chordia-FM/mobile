@@ -488,26 +488,29 @@ void main() {
       expect(container.read(accentConfigProvider).mode, AccentMode.staticValue);
     });
 
-    test('a moving palette still gives the surfaces one stable colour', () async {
-      final container = containerFor(
-        const UserSettings(
-          accent: 'amber',
-          accentMode: AccentMode.fade,
-          accentPalette: ['crimson', 'blue'],
-        ),
-      );
-      await container.read(userSettingsProvider.future);
+    test(
+      'a moving palette still gives the surfaces one stable colour',
+      () async {
+        final container = containerFor(
+          const UserSettings(
+            accent: 'amber',
+            accentMode: AccentMode.fade,
+            accentPalette: ['crimson', 'blue'],
+          ),
+        );
+        await container.read(userSettingsProvider.future);
 
-      // The surfaces derive from the palette's midpoint, which does not move while the accent
-      // cross-fades — that is what keeps a fade from rebuilding the whole tree seven times a
-      // second.
-      expect(
-        container.read(accentConfigProvider).surfaceAccent,
-        _hex('#7b729d'),
-      );
-      final before = container.read(accentSurfacesProvider);
-      expect(container.read(accentSurfacesProvider), same(before));
-    });
+        // The surfaces derive from the palette's midpoint, which does not move while the accent
+        // cross-fades — that is what keeps a fade from rebuilding the whole tree seven times a
+        // second.
+        expect(
+          container.read(accentConfigProvider).surfaceAccent,
+          _hex('#7b729d'),
+        );
+        final before = container.read(accentSurfacesProvider);
+        expect(container.read(accentSurfacesProvider), same(before));
+      },
+    );
 
     test('an unknown accent falls back rather than painting nothing', () async {
       final container = containerFor(const UserSettings(accent: 'chartreuse'));

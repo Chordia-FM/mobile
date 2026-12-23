@@ -23,7 +23,7 @@
 /// are most of what an accent is for.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'accent_engine.dart';
 import 'accent_scope.dart';

@@ -1,6 +1,6 @@
 import 'package:chordia_api/chordia_api.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../i18n/keys.g.dart';
@@ -392,9 +392,8 @@ class _PairingWizardScreenState extends ConsumerState<PairingWizardScreen> {
 
   Widget _para(String text) => Text(
     text,
-    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
   );
 
   Widget _numbered(int number, String title, String body) => Row(

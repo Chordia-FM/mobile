@@ -5,15 +5,14 @@ version: 0.1.0+1
 resolution: workspace
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   app_links: ^6.4.0
   # Direct, not transitive through chordia_player: `bootstrap` calls `AudioService.init` itself,
   # because the media session has to exist before the first frame.
   audio_service: ^0.18.18
-  cached_network_image: ^3.4.1
   chordia_api: ^0.1.0
   chordia_db: ^0.1.0
   chordia_net: ^0.1.0
@@ -28,13 +27,14 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.0.0
   flutter_secure_storage: ^10.3.4
-  go_router: ^16.0.0
+  go_router: ^18.2.1
   # Avatars and banners. The Hub stores an image the account uploads and hands back a content
   # hash, so the app needs a way to get one off the phone — there is no other picker in the
   # tree. Gallery only: `maxWidth`/`maxHeight` resize natively before the bytes ever reach
   # Dart, which is what keeps a 40MP original under the Hub's 8 MB cap.
   image_picker: ^1.2.3
   intl: ^0.20.2
+  material_ui: ^1.14.0
   package_info_plus: ^9.0.0
   path_provider: ^2.1.5
   phosphor_icons: ^3.0.1

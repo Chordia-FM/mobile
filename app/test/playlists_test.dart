@@ -19,10 +19,10 @@ import 'package:chordia_mobile/features/playlists/smart_rules_screen.dart';
 import 'package:chordia_mobile/i18n/keys.g.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 /// Loaded once, in real async: `testWidgets` runs inside a fake-async zone where an asset read
@@ -120,22 +120,25 @@ void main() {
       }
     });
 
-    test('a rule set written by a newer client is snapped to a legal operator', () {
-      // `SmartOp.fromWire` falls back rather than throwing, so a rule can arrive holding an
-      // operator this field no longer accepts. Opening it must not produce a form that fails on
-      // save with an error about something the person never chose.
-      final rules = const SmartRules(
-        conditions: [
-          SmartCondition(
-            field: SmartField.liked,
-            op: SmartOp.between,
-            value: 'true',
-          ),
-        ],
-      );
-      final rows = rowsFrom(rules);
-      expect(rows.single.condition.op, SmartOp.isValue);
-    });
+    test(
+      'a rule set written by a newer client is snapped to a legal operator',
+      () {
+        // `SmartOp.fromWire` falls back rather than throwing, so a rule can arrive holding an
+        // operator this field no longer accepts. Opening it must not produce a form that fails on
+        // save with an error about something the person never chose.
+        final rules = const SmartRules(
+          conditions: [
+            SmartCondition(
+              field: SmartField.liked,
+              op: SmartOp.between,
+              value: 'true',
+            ),
+          ],
+        );
+        final rows = rowsFrom(rules);
+        expect(rows.single.condition.op, SmartOp.isValue);
+      },
+    );
 
     test('the value kind follows the pair, not the field alone', () {
       expect(valueKindOf(SmartField.addedAt, SmartOp.inLast), ValueKind.days);
@@ -147,38 +150,38 @@ void main() {
       );
     });
 
-    test('changing the operator drops an upper bound the new one cannot use', () {
-      const between = SmartCondition(
-        field: SmartField.year,
-        op: SmartOp.between,
-        value: '1990',
-        value2: '1999',
-      );
-      // Left behind, it would send a bound the person can no longer see and did not ask for.
-      expect(retargetOp(between, SmartOp.gte).value2, isNull);
-      expect(retargetOp(between, SmartOp.between).value2, '1999');
-    });
-
     test(
-      'switching to a field of a different kind does not keep the old value',
+      'changing the operator drops an upper bound the new one cannot use',
       () {
-        const artist = SmartCondition(
-          field: SmartField.artist,
-          op: SmartOp.contains,
-          value: 'Radiohead',
-          valuesValue: ['Radiohead', 'Blur'],
+        const between = SmartCondition(
+          field: SmartField.year,
+          op: SmartOp.between,
+          value: '1990',
+          value2: '1999',
         );
-        // Artist → Album is the same kind, so the typed list survives.
-        final album = retargetField(artist, SmartField.album);
-        expect(album.value, 'Radiohead');
-        expect(album.valuesValue, ['Radiohead', 'Blur']);
-
-        // Artist → Liked is not, and a boolean has nowhere to put two band names.
-        final liked = retargetField(artist, SmartField.liked);
-        expect(liked.value, 'true');
-        expect(liked.valuesValue, isNull);
+        // Left behind, it would send a bound the person can no longer see and did not ask for.
+        expect(retargetOp(between, SmartOp.gte).value2, isNull);
+        expect(retargetOp(between, SmartOp.between).value2, '1999');
       },
     );
+
+    test('switching to a field of a different kind does not keep the old value', () {
+      const artist = SmartCondition(
+        field: SmartField.artist,
+        op: SmartOp.contains,
+        value: 'Radiohead',
+        valuesValue: ['Radiohead', 'Blur'],
+      );
+      // Artist → Album is the same kind, so the typed list survives.
+      final album = retargetField(artist, SmartField.album);
+      expect(album.value, 'Radiohead');
+      expect(album.valuesValue, ['Radiohead', 'Blur']);
+
+      // Artist → Liked is not, and a boolean has nowhere to put two band names.
+      final liked = retargetField(artist, SmartField.liked);
+      expect(liked.value, 'true');
+      expect(liked.valuesValue, isNull);
+    });
 
     test('an unfinished rule is dropped rather than sent', () {
       const blank = SmartCondition(

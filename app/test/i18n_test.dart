@@ -13,10 +13,13 @@ void main() {
       expect(Translations.resolveChain('en-GB', available), ['en-GB', 'en']);
     });
 
-    test('a base language with only regional catalogs still reaches English', () {
-      // `de` has no catalog of its own; `de-DE` is not a fallback for it, so English is the answer.
-      expect(Translations.resolveChain('de', available), ['en']);
-    });
+    test(
+      'a base language with only regional catalogs still reaches English',
+      () {
+        // `de` has no catalog of its own; `de-DE` is not a fallback for it, so English is the answer.
+        expect(Translations.resolveChain('de', available), ['en']);
+      },
+    );
 
     test('matching ignores case and underscore separators', () {
       // System locales arrive as `en_gb` on some platforms.
@@ -63,8 +66,7 @@ void main() {
     test('applies ICU plurals against the resolved locale', () async {
       final t = await Translations.load('en', bundle: rootBundle);
       // A real catalog string rather than an invented one, so this tracks the actual patterns.
-      const key = AdminKeys
-          .backupsPaneArchives; // "{count, plural, one {# archive} other {# archives}}"
+      const key = AdminKeys.backupsPaneArchives; // "{count, plural, one {# archive} other {# archives}}"
       expect(t.has(key), isTrue);
       expect(t(key, {'count': 1}), '1 archive');
       expect(t(key, {'count': 5}), '5 archives');

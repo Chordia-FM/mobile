@@ -6,8 +6,8 @@ import 'package:chordia_mobile/features/library/widgets/collection_header.dart';
 import 'package:chordia_mobile/features/settings/widgets/settings_list.dart';
 import 'package:chordia_mobile/widgets/surface.dart';
 import 'package:chordia_mobile/widgets/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The design system was shipped a wave before anything ADOPTED it.
 ///

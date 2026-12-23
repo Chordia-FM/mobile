@@ -18,11 +18,12 @@ void main() {
       .toList();
 
   /// This directory too, for the checks that are about the source rather than about the app.
-  List<File> testFiles() => Directory('test')
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
-      .toList();
+  List<File> testFiles() =>
+      Directory('test')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .toList();
 
   String rel(File f) => f.path.replaceAll(r'\', '/');
 

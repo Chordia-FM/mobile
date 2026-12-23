@@ -224,19 +224,17 @@ const smartSorts = <SmartSort>[
 ];
 
 /// The default value for a field, so switching field never leaves a rule unsendable.
-String defaultValueFor(SmartField field, SmartOp op) => switch (valueKindOf(
-  field,
-  op,
-)) {
-  ValueKind.boolean => 'true',
-  // A real value, not the empty string every other unseeded kind gets: the picker shows the
-  // first entry regardless, so an empty stored value would look like a finished rule and then
-  // be dropped on save as incomplete.
-  ValueKind.variant => versionTypes.first,
-  ValueKind.days => '30',
-  ValueKind.count => field == SmartField.myPlays ? '3' : '10',
-  _ => '',
-};
+String defaultValueFor(SmartField field, SmartOp op) =>
+    switch (valueKindOf(field, op)) {
+      ValueKind.boolean => 'true',
+      // A real value, not the empty string every other unseeded kind gets: the picker shows the
+      // first entry regardless, so an empty stored value would look like a finished rule and then
+      // be dropped on save as incomplete.
+      ValueKind.variant => versionTypes.first,
+      ValueKind.days => '30',
+      ValueKind.count => field == SmartField.myPlays ? '3' : '10',
+      _ => '',
+    };
 
 /// A fresh condition for a field, with its default operator and value.
 SmartCondition conditionFor(SmartField field) {

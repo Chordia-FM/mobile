@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/tokens.dart';
 
@@ -313,9 +313,8 @@ class _Thumb extends StatelessWidget {
                   child: Text(
                     entry.name.runes.isEmpty
                         ? '?'
-                        : String.fromCharCode(
-                            entry.name.runes.first,
-                          ).toUpperCase(),
+                        : String.fromCharCode(entry.name.runes.first)
+                              .toUpperCase(),
                     style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w700,

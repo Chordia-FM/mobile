@@ -12,8 +12,8 @@ import 'package:chordia_sync/chordia_sync.dart'
         RadioContext,
         SmartPlaylistContext,
         StationCursor;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../app/providers.dart' show activeHubProvider, hubClientProvider;
@@ -595,29 +595,26 @@ EntityMenu trackMenu(
   );
 }
 
-MenuAction _likeAction(
-  MenuHost host,
-  String trackId, {
-  required bool? liked,
-}) => MenuAction(
-  id: 'like',
-  label: host.t(
-    liked ?? false ? LibraryKeys.likedRemove : LibraryKeys.likedSave,
-  ),
-  icon: PhosphorIcons.heart(
-    liked ?? false ? PhosphorIconsStyle.fill : PhosphorIconsStyle.regular,
-  ),
-  // Until the liked set has loaded there is no state to flip, and a heart that reports the
-  // wrong state is worse than one that is briefly unavailable.
-  enabled: liked != null,
-  onSelect: () async {
-    try {
-      await host.liked.toggle(trackId);
-    } on Object {
-      host.snack(host.t(ErrorsKeys.changeFailed));
-    }
-  },
-);
+MenuAction _likeAction(MenuHost host, String trackId, {required bool? liked}) =>
+    MenuAction(
+      id: 'like',
+      label: host.t(
+        liked ?? false ? LibraryKeys.likedRemove : LibraryKeys.likedSave,
+      ),
+      icon: PhosphorIcons.heart(
+        liked ?? false ? PhosphorIconsStyle.fill : PhosphorIconsStyle.regular,
+      ),
+      // Until the liked set has loaded there is no state to flip, and a heart that reports the
+      // wrong state is worse than one that is briefly unavailable.
+      enabled: liked != null,
+      onSelect: () async {
+        try {
+          await host.liked.toggle(trackId);
+        } on Object {
+          host.snack(host.t(ErrorsKeys.changeFailed));
+        }
+      },
+    );
 
 /// Which tracks the listener has hidden.
 ///

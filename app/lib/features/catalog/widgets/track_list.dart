@@ -1,7 +1,7 @@
 import 'package:chordia_api/chordia_api.dart';
 import 'package:chordia_sync/chordia_sync.dart' show PlayContext;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../i18n/keys.g.dart';
 import '../../../i18n/translations_provider.dart';
@@ -113,9 +113,8 @@ class _DiscHeading extends ConsumerWidget {
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
     child: Text(
       ref.t(CatalogKeys.albumDisc, {'n': disc}),
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     ),
   );
 }

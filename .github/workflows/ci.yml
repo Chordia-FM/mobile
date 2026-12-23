@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: "3.44.2"
+  FLUTTER_VERSION: "3.50.4"
 
 # Least privilege for the default GITHUB_TOKEN. Jobs that need to write something declare it
 # themselves, so a compromised third-party action in an ordinary job cannot push, tag or release.

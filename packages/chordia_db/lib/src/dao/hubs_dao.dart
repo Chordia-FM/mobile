@@ -31,9 +31,9 @@ class HubsDao extends DatabaseAccessor<ChordiaDatabase> with _$HubsDaoMixin {
   ///
   /// `isActive` is left out of the update so re-pairing an idle hub — which a heartbeat or a
   /// renamed server triggers — cannot quietly steal the active slot from the hub in use.
-  Future<void> upsert(HubsCompanion hub) => into(
-    hubs,
-  ).insertOnConflictUpdate(hub.copyWith(isActive: const Value.absent()));
+  Future<void> upsert(HubsCompanion hub) =>
+      into(hubs)
+          .insertOnConflictUpdate(hub.copyWith(isActive: const Value.absent()));
 
   /// Makes [id] the active hub and clears every other row.
   ///

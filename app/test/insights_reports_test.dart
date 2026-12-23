@@ -11,12 +11,12 @@ import 'package:chordia_mobile/features/insights/reports/charts_report.dart';
 import 'package:chordia_mobile/features/insights/reports/overview_report.dart';
 import 'package:chordia_mobile/i18n/keys.g.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The reports' own content: the charts the Overview draws, and the links its rows carry.
 ///

@@ -19,7 +19,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:chordia_api/chordia_api.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The mark's coordinate space, shared with the logo so a badge and the logo read as one object.
 const _viewBox = 64.0;

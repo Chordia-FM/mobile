@@ -1,8 +1,8 @@
 import 'package:chordia_api/chordia_api.dart' show ArtistRef;
 import 'package:chordia_sync/chordia_sync.dart' show TrackArtist;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The credits on a queue entry, in the catalog's own reference type.
 ///
