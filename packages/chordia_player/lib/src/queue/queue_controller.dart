@@ -32,8 +32,10 @@ const int kContinuationLookahead = 3;
 
 /// Creates the one-shot timer a minutes-based sleep timer runs on. Injected so a test can fire the
 /// deadline by hand rather than waiting out an hour of wall clock.
-typedef TimerFactory =
-    Timer Function(Duration duration, void Function() onFire);
+typedef TimerFactory = Timer Function(
+  Duration duration,
+  void Function() onFire,
+);
 
 Timer _realTimer(Duration duration, void Function() onFire) =>
     Timer(duration, onFire);

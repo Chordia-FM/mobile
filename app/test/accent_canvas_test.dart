@@ -487,19 +487,22 @@ void main() {
       expect(mid.cool, isNot(resting.ambientCool));
     });
 
-    test('gradient mode lights it with the palette instead of a fixed blue', () {
-      final palette = light(
-        AccentFrame(
-          accent: blendStops([crimson, blue])!,
-          foreground: foregroundFor(crimson),
-          gradient: [crimson, blue],
-        ),
-      );
-      // The blend on the warm side, because `--primary` has to stay one colour; the palette's far
-      // stop on the cool side, which is the whole of `--ambient-cool: var(--accent-b, …)`.
-      expect(palette.warm, blendStops([crimson, blue]));
-      expect(palette.cool, blue);
-    });
+    test(
+      'gradient mode lights it with the palette instead of a fixed blue',
+      () {
+        final palette = light(
+          AccentFrame(
+            accent: blendStops([crimson, blue])!,
+            foreground: foregroundFor(crimson),
+            gradient: [crimson, blue],
+          ),
+        );
+        // The blend on the warm side, because `--primary` has to stay one colour; the palette's far
+        // stop on the cool side, which is the whole of `--ambient-cool: var(--accent-b, …)`.
+        expect(palette.warm, blendStops([crimson, blue]));
+        expect(palette.cool, blue);
+      },
+    );
 
     test('the cool-lit sections use one hue on both sides', () {
       final social = light(

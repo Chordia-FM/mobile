@@ -181,9 +181,8 @@ Future<bool> confirmLeavePlaylist(
     return true;
   } on Object catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error, t))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeError(error, t))));
     }
     return false;
   }

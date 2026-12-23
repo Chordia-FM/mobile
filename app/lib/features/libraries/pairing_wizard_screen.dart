@@ -392,9 +392,8 @@ class _PairingWizardScreenState extends ConsumerState<PairingWizardScreen> {
 
   Widget _para(String text) => Text(
     text,
-    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
   );
 
   Widget _numbered(int number, String title, String body) => Row(

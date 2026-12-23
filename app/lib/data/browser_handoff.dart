@@ -11,11 +11,10 @@ import 'secret_store.dart';
 ///
 /// A function rather than the whole `AuthRepository`, so this flow's only dependency on the
 /// network is the one call it actually makes — and so it can be exercised without one.
-typedef DesktopExchange =
-    Future<AuthResponse> Function({
-      required String code,
-      required String verifier,
-    });
+typedef DesktopExchange = Future<AuthResponse> Function({
+  required String code,
+  required String verifier,
+});
 
 /// Deep links the operating system delivers to this app.
 ///

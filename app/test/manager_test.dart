@@ -181,36 +181,39 @@ void main() {
       );
     });
 
-    test('a refused write puts the checkbox back and keeps the reason', () async {
-      final api =
-          _FakeManagerApi(
-              _summary(ownedRgs: 7, totalRgs: 10, libraries: const ['lib-a']),
-              visibleLibraryIds: {'lib-a'},
-            )
-            ..failWrites = const ApiException(
-              status: 500,
-              title: 'Nope',
-              method: 'PUT',
-              path: '/v1/manager/coverage/exclusions',
-            );
-      final container = _container(api);
-      addTearDown(container.dispose);
-      await container.read(coverageControllerProvider.future);
+    test(
+      'a refused write puts the checkbox back and keeps the reason',
+      () async {
+        final api =
+            _FakeManagerApi(
+                _summary(ownedRgs: 7, totalRgs: 10, libraries: const ['lib-a']),
+                visibleLibraryIds: {'lib-a'},
+              )
+              ..failWrites = const ApiException(
+                status: 500,
+                title: 'Nope',
+                method: 'PUT',
+                path: '/v1/manager/coverage/exclusions',
+              );
+        final container = _container(api);
+        addTearDown(container.dispose);
+        await container.read(coverageControllerProvider.future);
 
-      final controller = container.read(coverageControllerProvider.notifier);
-      expect(await controller.setExcluded('lib-a', excluded: true), isFalse);
+        final controller = container.read(coverageControllerProvider.notifier);
+        expect(await controller.setExcluded('lib-a', excluded: true), isFalse);
 
-      // Not merely "something": the exact state from before the tap. Without the reason kept, the
-      // revert is indistinguishable from a tap that never registered.
-      expect(
-        container
-            .read(coverageControllerProvider)
-            .requireValue
-            .excludedLibraryIds,
-        isEmpty,
-      );
-      expect((controller.failure as ApiException?)?.title, 'Nope');
-    });
+        // Not merely "something": the exact state from before the tap. Without the reason kept, the
+        // revert is indistinguishable from a tap that never registered.
+        expect(
+          container
+              .read(coverageControllerProvider)
+              .requireValue
+              .excludedLibraryIds,
+          isEmpty,
+        );
+        expect((controller.failure as ApiException?)?.title, 'Nope');
+      },
+    );
   });
 
   group('the admin gate', () {

@@ -57,15 +57,16 @@ void main() {
       expect(liked.toggled, ['t1']);
     });
 
-    testWidgets('the heart takes the duration cell, as the web phone row does', (
-      tester,
-    ) async {
-      await _pumpTracks(tester, _FakeLiked(const {}));
+    testWidgets(
+      'the heart takes the duration cell, as the web phone row does',
+      (tester) async {
+        await _pumpTracks(tester, _FakeLiked(const {}));
 
-      // `hidden … sm:block` on the web (TrackList.tsx:798): keeping both cost ~210px of a 310px
-      // row. If the duration comes back, the heart is what gets squeezed out.
-      expect(find.text('3:00'), findsNothing);
-    });
+        // `hidden … sm:block` on the web (TrackList.tsx:798): keeping both cost ~210px of a 310px
+        // row. If the duration comes back, the heart is what gets squeezed out.
+        expect(find.text('3:00'), findsNothing);
+      },
+    );
   });
 
   group('a discography is collapsed and filterable', () {

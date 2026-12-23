@@ -160,9 +160,8 @@ class _DownloadsList extends ConsumerWidget {
       await ref.read(downloadsApiProvider).clear();
     } on Object catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error, t))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeError(error, t))));
     }
   }
 }

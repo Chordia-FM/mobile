@@ -9,14 +9,13 @@ import 'package:just_audio/just_audio.dart';
 /// Injected rather than implemented here: the analytic response is the same function that draws the
 /// curve on the EQ screen, and it lives with the rest of the model in the app. Passing it in is what
 /// guarantees the picture and the sound are computed from one definition.
-typedef EqCurveMapper =
-    List<double> Function({
-      required List<EqBand> bands,
-      required double preamp,
-      required List<double> centreFrequencies,
-      required double minDb,
-      required double maxDb,
-    });
+typedef EqCurveMapper = List<double> Function({
+  required List<EqBand> bands,
+  required double preamp,
+  required List<double> centreFrequencies,
+  required double minDb,
+  required double maxDb,
+});
 
 /// The device equalizer behind just_audio's `AudioPipeline`.
 ///

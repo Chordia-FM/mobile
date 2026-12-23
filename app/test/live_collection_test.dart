@@ -96,9 +96,8 @@ void main() {
         overrides: [
           translationsProvider.overrideWithValue(translations),
           artistDetailProvider('ar-1').overrideWith((ref) async => artist),
-          similarArtistsProvider(
-            'ar-1',
-          ).overrideWith((ref) async => const <BrowseArtist>[]),
+          similarArtistsProvider('ar-1')
+              .overrideWith((ref) async => const <BrowseArtist>[]),
         ],
         child: MaterialApp(
           theme: buildChordiaTheme(),

@@ -241,9 +241,8 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: onColor ?? scheme.onSecondaryContainer,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: onColor ?? scheme.onSecondaryContainer),
       ),
     );
   }

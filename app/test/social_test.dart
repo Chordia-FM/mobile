@@ -225,21 +225,22 @@ void main() {
   });
 
   group('reaching your own profile', () {
-    testWidgets('the You tab resolves a route onto it without knowing your handle', (
-      tester,
-    ) async {
-      // The one thing that made this unreachable: a session restored from the keystore carries
-      // tokens, not a profile, so no screen can link to `u/{handle}` from what it already holds.
-      // The route has to resolve the account first — which is what this asserts it does.
-      final api = FakeSocialApi();
-      await tester.pumpWidget(_routed(api, '/you/insights'));
-      await tester.pump();
-      await tester.pump();
+    testWidgets(
+      'the You tab resolves a route onto it without knowing your handle',
+      (tester) async {
+        // The one thing that made this unreachable: a session restored from the keystore carries
+        // tokens, not a profile, so no screen can link to `u/{handle}` from what it already holds.
+        // The route has to resolve the account first — which is what this asserts it does.
+        final api = FakeSocialApi();
+        await tester.pumpWidget(_routed(api, '/you/insights'));
+        await tester.pump();
+        await tester.pump();
 
-      expect(find.byType(ProfileScreen), findsOneWidget);
-      // Their own profile, not a stranger's: the handle came from the account read.
-      expect(find.textContaining('@me'), findsWidgets);
-    });
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        // Their own profile, not a stranger's: the handle came from the account read.
+        expect(find.textContaining('@me'), findsWidgets);
+      },
+    );
 
     testWidgets('somebody else\'s profile is the same page under u/:handle', (
       tester,

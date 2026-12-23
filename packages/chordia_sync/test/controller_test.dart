@@ -259,36 +259,39 @@ void main() {
   });
 
   group('ownership', () {
-    test('two devices claiming at the same instant agree on one owner', () async {
-      final a = TestPeer('aaa', clock: clock);
-      final b = TestPeer('bbb', clock: clock);
-      a.controller.announce();
-      b.controller.announce();
-      a.flushTo([b]);
-      b.flushTo([a]);
+    test(
+      'two devices claiming at the same instant agree on one owner',
+      () async {
+        final a = TestPeer('aaa', clock: clock);
+        final b = TestPeer('bbb', clock: clock);
+        a.controller.announce();
+        b.controller.announce();
+        a.flushTo([b]);
+        b.flushTo([a]);
 
-      // Both claim before either has heard the other — the case the tie-break exists for.
-      expect(a.controller.claimIfNoLiveTarget(), isTrue);
-      expect(b.controller.claimIfNoLiveTarget(), isTrue);
-      expect(a.controller.state.activeTabId, 'aaa');
-      expect(b.controller.state.activeTabId, 'bbb');
+        // Both claim before either has heard the other — the case the tie-break exists for.
+        expect(a.controller.claimIfNoLiveTarget(), isTrue);
+        expect(b.controller.claimIfNoLiveTarget(), isTrue);
+        expect(a.controller.state.activeTabId, 'aaa');
+        expect(b.controller.state.activeTabId, 'bbb');
 
-      a.flushTo([b]);
-      b.flushTo([a]);
+        a.flushTo([b]);
+        b.flushTo([a]);
 
-      // Same claim time, so the higher tab id wins — on both devices, with no further messages.
-      expect(a.controller.state.activeTabId, 'bbb');
-      expect(b.controller.state.activeTabId, 'bbb');
-      expect(
-        a.controller.state.activeClaimAt,
-        b.controller.state.activeClaimAt,
-      );
-      // The loser stops its engine before anything re-renders.
-      expect(a.yields, 1);
-      expect(b.yields, 0);
-      await a.dispose();
-      await b.dispose();
-    });
+        // Same claim time, so the higher tab id wins — on both devices, with no further messages.
+        expect(a.controller.state.activeTabId, 'bbb');
+        expect(b.controller.state.activeTabId, 'bbb');
+        expect(
+          a.controller.state.activeClaimAt,
+          b.controller.state.activeClaimAt,
+        );
+        // The loser stops its engine before anything re-renders.
+        expect(a.yields, 1);
+        expect(b.yields, 0);
+        await a.dispose();
+        await b.dispose();
+      },
+    );
 
     test('a later claim beats an earlier one regardless of tab id', () async {
       final peer = TestPeer('zzz', clock: clock);

@@ -51,9 +51,8 @@ void main() {
 
   for (final MapEntry(key: name, value: id) in trackLists.entries) {
     test('$name lists its tracks', () async {
-      final rows = await sourceWith(
-        (_, _) async => null,
-      ).children(id, offset: 0, limit: 10);
+      final rows = await sourceWith((_, _) async => null)
+          .children(id, offset: 0, limit: 10);
 
       expect(rows.map((row) => row.title), ['Roads']);
     });

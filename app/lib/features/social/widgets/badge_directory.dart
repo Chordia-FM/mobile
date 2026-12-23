@@ -221,9 +221,8 @@ class _BadgeCard extends ConsumerWidget {
         t(SocialKeys.badgesDirectoryRemaining, {'count': remaining}),
       if (entry.availableUntil case final until?)
         t(SocialKeys.badgesDirectoryUntil, {
-          'date': DateFormat.yMMMd(
-            ref.watch(translationsProvider).locale,
-          ).format(DateTime.fromMillisecondsSinceEpoch(until)),
+          'date': DateFormat.yMMMd(ref.watch(translationsProvider).locale)
+              .format(DateTime.fromMillisecondsSinceEpoch(until)),
         }),
     ];
     return parts.join(' · ');

@@ -217,9 +217,8 @@ class _Header extends ConsumerWidget {
     final t = ref.t;
     final theme = Theme.of(context);
     final user = profile.user;
-    final joined = DateFormat.yMMMM(
-      ref.watch(translationsProvider).locale,
-    ).format(DateTime.fromMillisecondsSinceEpoch(profile.createdAt));
+    final joined = DateFormat.yMMMM(ref.watch(translationsProvider).locale)
+        .format(DateTime.fromMillisecondsSinceEpoch(profile.createdAt));
 
     return Column(
       children: [

@@ -229,9 +229,8 @@ class _AddToPlaylistSheetState extends ConsumerState<_AddToPlaylistSheet> {
     } on Object {
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t(PlaylistsKeys.addError))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t(PlaylistsKeys.addError))));
     }
   }
 }

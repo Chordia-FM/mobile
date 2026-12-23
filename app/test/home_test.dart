@@ -86,14 +86,17 @@ void main() {
       expect(feed.needsLibrary, isFalse);
     });
 
-    test('the onboarding hero waits for silence from every rail, not just one', () {
-      // Each rail is fetched independently and a failed one falls back to the cache, so the
-      // directory call alone timing out must not hang a "pair a library" card over a page of music.
-      expect(const HomeFeed().needsLibrary, isTrue);
-      expect(HomeFeed(libraries: [library()]).needsLibrary, isFalse);
-      expect(HomeFeed(mixes: [mix()]).needsLibrary, isFalse);
-      expect(HomeFeed(recent: [recentAlbum()]).needsLibrary, isFalse);
-    });
+    test(
+      'the onboarding hero waits for silence from every rail, not just one',
+      () {
+        // Each rail is fetched independently and a failed one falls back to the cache, so the
+        // directory call alone timing out must not hang a "pair a library" card over a page of music.
+        expect(const HomeFeed().needsLibrary, isTrue);
+        expect(HomeFeed(libraries: [library()]).needsLibrary, isFalse);
+        expect(HomeFeed(mixes: [mix()]).needsLibrary, isFalse);
+        expect(HomeFeed(recent: [recentAlbum()]).needsLibrary, isFalse);
+      },
+    );
 
     test('a rail with nothing in it is dropped, not left blank', () {
       final feed = HomeFeed(mixes: [mix()], trendingAlbums: [album('c')]);
@@ -308,39 +311,42 @@ void main() {
   });
 
   group('stale-while-revalidate', () {
-    test('cached rails paint before the Hub answers, then are replaced', () async {
-      final cache = MemoryHubCache()
-        ..seed('home/hub-1/recommended', [album('cached').toJson()]);
-      final pending = Completer<List<BrowseAlbum>>();
-      final source = FakeHomeSource(recommended: () => pending.future);
+    test(
+      'cached rails paint before the Hub answers, then are replaced',
+      () async {
+        final cache = MemoryHubCache()
+          ..seed('home/hub-1/recommended', [album('cached').toJson()]);
+        final pending = Completer<List<BrowseAlbum>>();
+        final source = FakeHomeSource(recommended: () => pending.future);
 
-      final container = ProviderContainer(
-        overrides: [
-          activeHubProvider.overrideWithValue(hub),
-          homeSourceProvider.overrideWithValue(source),
-          hubCacheProvider.overrideWithValue(cache),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.listen(homeFeedProvider, (_, _) {});
+        final container = ProviderContainer(
+          overrides: [
+            activeHubProvider.overrideWithValue(hub),
+            homeSourceProvider.overrideWithValue(source),
+            hubCacheProvider.overrideWithValue(cache),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(homeFeedProvider, (_, _) {});
 
-      await pumpEventQueue();
+        await pumpEventQueue();
 
-      // The cached body is on screen while the request that will replace it is still in flight —
-      // which is the entire point of the cache on a cold start.
-      final cached = container.read(homeFeedProvider);
-      expect(cached.feed?.recommended.single.id, 'cached');
-      expect(cached.isLoading, isTrue);
+        // The cached body is on screen while the request that will replace it is still in flight —
+        // which is the entire point of the cache on a cold start.
+        final cached = container.read(homeFeedProvider);
+        expect(cached.feed?.recommended.single.id, 'cached');
+        expect(cached.isLoading, isTrue);
 
-      pending.complete([album('fresh')]);
-      await pumpEventQueue();
+        pending.complete([album('fresh')]);
+        await pumpEventQueue();
 
-      final refreshed = container.read(homeFeedProvider);
-      expect(refreshed.feed?.recommended.single.id, 'fresh');
-      expect(refreshed.isLoading, isFalse);
-      // And the answer was written back, so the next cold start paints the newer one.
-      expect(await cache.read('home/hub-1/recommended'), isNotNull);
-    });
+        final refreshed = container.read(homeFeedProvider);
+        expect(refreshed.feed?.recommended.single.id, 'fresh');
+        expect(refreshed.isLoading, isFalse);
+        // And the answer was written back, so the next cold start paints the newer one.
+        expect(await cache.read('home/hub-1/recommended'), isNotNull);
+      },
+    );
 
     test('a rail that fails keeps what the cache held', () async {
       final cache = MemoryHubCache()

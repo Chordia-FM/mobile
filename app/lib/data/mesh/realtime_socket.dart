@@ -43,26 +43,25 @@ typedef RealtimeSocketOpener = Future<RealtimeSocket> Function(Uri url);
 /// and it is the LIBRARY servers that are pinned to an advertised fingerprint. Going through the
 /// factory rather than `WebSocket.connect` is still what makes the connection Chordia's: it
 /// carries the app's user agent and the same timeouts as every other request.
-RealtimeSocketOpener ioRealtimeSocketOpener(
-  PinnedHttpClientFactory factory,
-) => (url) async {
-  // One client per socket, closed with it. The channel does not own the client, so nothing
-  // else would ever release the connection this leaves parked in the pool.
-  final client = factory.unpinned();
-  try {
-    final channel = IOWebSocketChannel.connect(
-      url,
-      customClient: client,
-      pingInterval: kRealtimePingInterval,
-      connectTimeout: kRealtimeConnectTimeout,
-    );
-    await channel.ready;
-    return _IoRealtimeSocket(channel, client);
-  } on Object {
-    client.close(force: true);
-    rethrow;
-  }
-};
+RealtimeSocketOpener ioRealtimeSocketOpener(PinnedHttpClientFactory factory) =>
+    (url) async {
+      // One client per socket, closed with it. The channel does not own the client, so nothing
+      // else would ever release the connection this leaves parked in the pool.
+      final client = factory.unpinned();
+      try {
+        final channel = IOWebSocketChannel.connect(
+          url,
+          customClient: client,
+          pingInterval: kRealtimePingInterval,
+          connectTimeout: kRealtimeConnectTimeout,
+        );
+        await channel.ready;
+        return _IoRealtimeSocket(channel, client);
+      } on Object {
+        client.close(force: true);
+        rethrow;
+      }
+    };
 
 class _IoRealtimeSocket implements RealtimeSocket {
   _IoRealtimeSocket(this._channel, this._client);

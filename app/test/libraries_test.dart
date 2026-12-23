@@ -365,41 +365,47 @@ void main() {
       },
     );
 
-    test('a cleartext LAN address sends nothing until it is accepted', () async {
-      final hub = _FakeLibrariesApi();
-      final transport = _FakeTransport();
-      final pairing = PairingController(hub: hub, transport: transport);
+    test(
+      'a cleartext LAN address sends nothing until it is accepted',
+      () async {
+        final hub = _FakeLibrariesApi();
+        final transport = _FakeTransport();
+        final pairing = PairingController(hub: hub, transport: transport);
 
-      await pairing.submitLink('http://192.168.1.20:8443/setup/tok');
+        await pairing.submitLink('http://192.168.1.20:8443/setup/tok');
 
-      // Not even the probe: the decision is the person's, and it is taken before any traffic.
-      expect(pairing.step, PairingStep.insecure);
-      expect(transport.probes, isEmpty);
-      expect(transport.claimedTickets, isEmpty);
-      expect(hub.ticketsMinted, 0);
+        // Not even the probe: the decision is the person's, and it is taken before any traffic.
+        expect(pairing.step, PairingStep.insecure);
+        expect(transport.probes, isEmpty);
+        expect(transport.claimedTickets, isEmpty);
+        expect(hub.ticketsMinted, 0);
 
-      await pairing.acceptInsecure();
+        await pairing.acceptInsecure();
 
-      expect(pairing.step, PairingStep.naming);
-      expect(transport.claimedTickets, ['ticket-1']);
-    });
+        expect(pairing.step, PairingStep.naming);
+        expect(transport.claimedTickets, ['ticket-1']);
+      },
+    );
 
-    test('a cleartext address out on the internet is refused outright', () async {
-      final hub = _FakeLibrariesApi();
-      final transport = _FakeTransport();
-      final pairing = PairingController(hub: hub, transport: transport);
+    test(
+      'a cleartext address out on the internet is refused outright',
+      () async {
+        final hub = _FakeLibrariesApi();
+        final transport = _FakeTransport();
+        final pairing = PairingController(hub: hub, transport: transport);
 
-      await pairing.submitLink('http://library.example.com/setup/tok');
+        await pairing.submitLink('http://library.example.com/setup/tok');
 
-      expect(pairing.failure, PairingFailure.insecurePublic);
-      expect(pairing.step, PairingStep.link);
-      expect(transport.probes, isEmpty);
-      expect(hub.ticketsMinted, 0);
+        expect(pairing.failure, PairingFailure.insecurePublic);
+        expect(pairing.step, PairingStep.link);
+        expect(transport.probes, isEmpty);
+        expect(hub.ticketsMinted, 0);
 
-      // And there is no way to accept it: the step it would be accepted from is never reached.
-      await pairing.acceptInsecure();
-      expect(transport.claimedTickets, isEmpty);
-    });
+        // And there is no way to accept it: the step it would be accepted from is never reached.
+        await pairing.acceptInsecure();
+        expect(transport.claimedTickets, isEmpty);
+      },
+    );
 
     test('the reach of an address is read from scheme and host', () {
       expect(

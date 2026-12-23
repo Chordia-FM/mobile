@@ -76,9 +76,8 @@ Widget _headingRow(BuildContext context, String title, Widget? trailing) => Row(
     Expanded(
       child: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
     ?trailing,

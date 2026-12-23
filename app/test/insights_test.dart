@@ -142,37 +142,40 @@ void main() {
   });
 
   group('the full ranked chart', () {
-    test('asks for the next page and keeps the rows already on screen', () async {
-      // 60 entities and a 25-row page: without an offset, rank 26 was unreachable on a phone while
-      // the line above the list went on saying "of 60".
-      final api = FakeInsightsApi()..chartTotal = 60;
-      final container = ProviderContainer(
-        overrides: [insightsApiProvider.overrideWithValue(api)],
-      );
-      addTearDown(container.dispose);
-      const request = ChartRequest(
-        query: InsightsQuery(),
-        kind: EntityKind.artist,
-      );
+    test(
+      'asks for the next page and keeps the rows already on screen',
+      () async {
+        // 60 entities and a 25-row page: without an offset, rank 26 was unreachable on a phone while
+        // the line above the list went on saying "of 60".
+        final api = FakeInsightsApi()..chartTotal = 60;
+        final container = ProviderContainer(
+          overrides: [insightsApiProvider.overrideWithValue(api)],
+        );
+        addTearDown(container.dispose);
+        const request = ChartRequest(
+          query: InsightsQuery(),
+          kind: EntityKind.artist,
+        );
 
-      final first = await container.read(topChartProvider(request).future);
-      expect(first.entries, hasLength(chartPageSize));
-      expect(first.total, 60);
-      expect(first.nextOffset, chartPageSize);
-      // The first page asks for no offset at all, which is the Hub's own default.
-      expect(api.topChartOffsets, [null]);
+        final first = await container.read(topChartProvider(request).future);
+        expect(first.entries, hasLength(chartPageSize));
+        expect(first.total, 60);
+        expect(first.nextOffset, chartPageSize);
+        // The first page asks for no offset at all, which is the Hub's own default.
+        expect(api.topChartOffsets, [null]);
 
-      await container.read(topChartProvider(request).notifier).loadMore();
+        await container.read(topChartProvider(request).notifier).loadMore();
 
-      final more = container.read(topChartProvider(request)).requireValue;
-      // The second page is asked for at the offset the first one ended at...
-      expect(api.topChartOffsets, [null, chartPageSize]);
-      // ...and lands UNDER the rows already read, rather than replacing them.
-      expect(more.entries, hasLength(50));
-      expect(more.entries.first.rank, 1);
-      expect(more.entries.last.rank, 50);
-      expect(more.nextOffset, 50);
-    });
+        final more = container.read(topChartProvider(request)).requireValue;
+        // The second page is asked for at the offset the first one ended at...
+        expect(api.topChartOffsets, [null, chartPageSize]);
+        // ...and lands UNDER the rows already read, rather than replacing them.
+        expect(more.entries, hasLength(50));
+        expect(more.entries.first.rank, 1);
+        expect(more.entries.last.rank, 50);
+        expect(more.nextOffset, 50);
+      },
+    );
 
     test('stops once every row is loaded', () async {
       final api = FakeInsightsApi()..chartTotal = 30;

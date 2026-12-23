@@ -55,14 +55,15 @@ final insightsTimezoneProvider = Provider<String?>((ref) {
 ///
 /// [handle] is null for the caller's own report. A family so a profile screen and the viewer's own
 /// insights can be on screen at once without sharing a key.
-final insightsQueryProvider = Provider.autoDispose.family<InsightsQuery, String?>(
-  (ref, handle) => InsightsQuery(
-    handle: handle,
-    period: ref.watch(insightsPeriodProvider),
-    // Someone else's report is bucketed in *their* zone, which only the Hub knows.
-    timezone: handle == null ? ref.watch(insightsTimezoneProvider) : null,
-  ),
-);
+final insightsQueryProvider = Provider.autoDispose
+    .family<InsightsQuery, String?>(
+      (ref, handle) => InsightsQuery(
+        handle: handle,
+        period: ref.watch(insightsPeriodProvider),
+        // Someone else's report is bucketed in *their* zone, which only the Hub knows.
+        timezone: handle == null ? ref.watch(insightsTimezoneProvider) : null,
+      ),
+    );
 
 final wrappedReportProvider = FutureProvider.autoDispose
     .family<WrappedReport, InsightsQuery>(

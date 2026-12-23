@@ -23,9 +23,10 @@ void main() {
       // A `fonts:` entry pointing at a missing asset is not a build error — Flutter warns and the
       // family silently resolves to the platform default, which is the exact bug this closes.
       final pubspec = File('pubspec.yaml').readAsStringSync();
-      final assets = RegExp(
-        r'asset:\s*(assets/fonts/[^\s]+)',
-      ).allMatches(pubspec).map((m) => m.group(1)!).toList();
+      final assets = RegExp(r'asset:\s*(assets/fonts/[^\s]+)')
+          .allMatches(pubspec)
+          .map((m) => m.group(1)!)
+          .toList();
 
       expect(
         assets,
@@ -179,30 +180,33 @@ void main() {
       expect(surfaces.line.a, closeTo(0.18, 0.01));
     });
 
-    test('the island gradient uses its own bases, not nearby surface roles', () {
-      // Pinned by value, the way `accent_test.dart` pins `ChordiaColors`: the panel stops are the
-      // colours a browser computes for `.island-shell` on the default accent, so a drift in the
-      // maths fails here instead of shipping a slightly-off product.
-      //
-      // The failure this was written for: deriving the stops from `--pane-raised` and
-      // `--background` by an sRGB lerp instead of from the rule's own bases in OKLab. That gave
-      // #15041a -> #0a000b, a panel bottom at roughly half the web's lightness and far more
-      // purple, on a base the stylesheet itself calls the wrong blue-violet.
-      expect(scheme.panelTop, const Color(0xFF120B13));
-      expect(scheme.panelBottom, const Color(0xFF090409));
-      expect(scheme.modalTop, const Color(0xFF221423));
-      expect(scheme.modalBottom, const Color(0xFF100811));
-      // And the relationship those numbers exist to produce: a dialog is elevated above a panel,
-      // which is elevated above the page.
-      expect(
-        relativeLuminance(scheme.modalTop),
-        greaterThan(relativeLuminance(scheme.panelTop)),
-      );
-      expect(
-        relativeLuminance(scheme.panelBottom),
-        greaterThan(relativeLuminance(surfaces.background)),
-      );
-    });
+    test(
+      'the island gradient uses its own bases, not nearby surface roles',
+      () {
+        // Pinned by value, the way `accent_test.dart` pins `ChordiaColors`: the panel stops are the
+        // colours a browser computes for `.island-shell` on the default accent, so a drift in the
+        // maths fails here instead of shipping a slightly-off product.
+        //
+        // The failure this was written for: deriving the stops from `--pane-raised` and
+        // `--background` by an sRGB lerp instead of from the rule's own bases in OKLab. That gave
+        // #15041a -> #0a000b, a panel bottom at roughly half the web's lightness and far more
+        // purple, on a base the stylesheet itself calls the wrong blue-violet.
+        expect(scheme.panelTop, const Color(0xFF120B13));
+        expect(scheme.panelBottom, const Color(0xFF090409));
+        expect(scheme.modalTop, const Color(0xFF221423));
+        expect(scheme.modalBottom, const Color(0xFF100811));
+        // And the relationship those numbers exist to produce: a dialog is elevated above a panel,
+        // which is elevated above the page.
+        expect(
+          relativeLuminance(scheme.modalTop),
+          greaterThan(relativeLuminance(scheme.panelTop)),
+        );
+        expect(
+          relativeLuminance(scheme.panelBottom),
+          greaterThan(relativeLuminance(surfaces.background)),
+        );
+      },
+    );
 
     test('the panels follow the account accent', () {
       final amber = const Color(0xFFFFB020);

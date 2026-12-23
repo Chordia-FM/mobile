@@ -244,16 +244,14 @@ class BadgeRow extends ConsumerWidget {
 /// where the engraving, the rank number and the Super-Sonic stage rings are legible, and where the
 /// three questions a badge on a stranger's profile raises get answered: which one is it, since
 /// when, and why does this person have it.
-Future<void> showBadgeDetail(
-  BuildContext context,
-  ProfileBadge badge,
-) => showModalBottomSheet<void>(
-  context: context,
-  showDragHandle: true,
-  // The PAGE's context, handed down rather than looked up inside: the directory action closes
-  // this sheet and then pushes, and the sheet's own context is dead by the time it would.
-  builder: (_) => _BadgeDetail(badge: badge, page: context),
-);
+Future<void> showBadgeDetail(BuildContext context, ProfileBadge badge) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      // The PAGE's context, handed down rather than looked up inside: the directory action closes
+      // this sheet and then pushes, and the sheet's own context is dead by the time it would.
+      builder: (_) => _BadgeDetail(badge: badge, page: context),
+    );
 
 class _BadgeDetail extends ConsumerWidget {
   const _BadgeDetail({required this.badge, required this.page});

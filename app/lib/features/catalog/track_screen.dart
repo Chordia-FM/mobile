@@ -179,9 +179,8 @@ class _TrackStats extends ConsumerWidget {
     final locale = ref.read(translationsProvider).locale;
     String? date(int? epochMillis) => epochMillis == null
         ? null
-        : DateFormat.yMMMd(
-            locale,
-          ).format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
+        : DateFormat.yMMMd(locale)
+              .format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
 
     final first = date(stats.firstPlayed);
     final last = date(stats.lastPlayed);

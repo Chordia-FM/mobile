@@ -142,14 +142,15 @@ class AdminSection extends StatelessWidget {
 ///
 /// Timestamps on the wire are epoch **milliseconds**, so they are read as such — a value divided
 /// by a thousand somewhere along the way lands in 1970 and reads as a data-loss bug.
-String formatAdminMoment(int epochMs, String locale) => DateFormat.yMMMd(
-  locale,
-).add_jm().format(DateTime.fromMillisecondsSinceEpoch(epochMs));
+String formatAdminMoment(int epochMs, String locale) =>
+    DateFormat.yMMMd(locale)
+        .add_jm()
+        .format(DateTime.fromMillisecondsSinceEpoch(epochMs));
 
 /// A date alone, for a column where the time of day is noise.
-String formatAdminDay(int epochMs, String locale) => DateFormat.yMMMd(
-  locale,
-).format(DateTime.fromMillisecondsSinceEpoch(epochMs));
+String formatAdminDay(int epochMs, String locale) =>
+    DateFormat.yMMMd(locale)
+        .format(DateTime.fromMillisecondsSinceEpoch(epochMs));
 
 /// Thousands-separated in the reader's locale, because a seven-digit play count is unreadable
 /// without them and the separator is not the same character everywhere.

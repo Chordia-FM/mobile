@@ -200,9 +200,8 @@ class _Section extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         if (people.isEmpty)

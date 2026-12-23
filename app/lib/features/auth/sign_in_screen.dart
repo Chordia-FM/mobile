@@ -301,9 +301,8 @@ class _Divider extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: ChordiaColors.mutedForeground),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: ChordiaColors.mutedForeground),
         ),
       ),
       const Expanded(child: Divider()),

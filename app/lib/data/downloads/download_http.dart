@@ -47,12 +47,11 @@ class DownloadResponse {
 ///
 /// A function, so the whole queue can be exercised against bytes from a list. Everything real that
 /// implements it goes through [pinnedDownloadFetch] and therefore through the pinned client.
-typedef DownloadFetch =
-    Future<DownloadResponse> Function(
-      DownloadRequest request, {
-      int from,
-      String? ifNoneMatch,
-    });
+typedef DownloadFetch = Future<DownloadResponse> Function(
+  DownloadRequest request, {
+  int from,
+  String? ifNoneMatch,
+});
 
 /// Fetches download bytes over the pinned connection.
 ///

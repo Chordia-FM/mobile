@@ -287,9 +287,8 @@ class _Caveat extends StatelessWidget {
       Expanded(
         child: Text(
           text,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: ChordiaColors.mutedForeground),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: ChordiaColors.mutedForeground),
         ),
       ),
     ],

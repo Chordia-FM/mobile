@@ -340,9 +340,9 @@ class _LibraryManageScreenState extends ConsumerState<LibraryManageScreen> {
     );
   }
 
-  void _snack(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 }
 
 class _Count extends StatelessWidget {

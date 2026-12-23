@@ -113,9 +113,8 @@ class _DiscHeading extends ConsumerWidget {
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
     child: Text(
       ref.t(CatalogKeys.albumDisc, {'n': disc}),
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     ),
   );
 }

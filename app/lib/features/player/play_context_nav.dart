@@ -193,71 +193,70 @@ class PlayerMenuNav implements MenuNav {
 ///
 /// Null for the two kinds that are a place rather than a thing: a search and the liked songs have
 /// no id to act on, and the liked songs' only action is to open them, which the tap already does.
-EntityMenuBuilder? playContextMenu(
-  PlayContext playContext,
-) => switch (playContext) {
-  AlbumContext(:final id, :final name) => (page, ref) => albumMenu(
-    page,
-    ref,
-    AlbumLike(id: id, title: name),
-    nav: PlayerMenuNav(page),
-  ),
-  ArtistContext(:final id, :final name) => (page, ref) => artistMenu(
-    page,
-    ref,
-    ArtistLike(id: id, name: name),
-    nav: PlayerMenuNav(page),
-  ),
-  PlaylistContext(:final id, :final name) => (page, ref) => playlistMenu(
-    page,
-    ref,
-    PlaylistLike(id: id, name: name),
-    nav: PlayerMenuNav(page),
-  ),
-  SmartPlaylistContext(:final id, :final name) =>
-    (page, ref) => smartPlaylistMenu(
-      page,
-      ref,
-      PlaylistLike(id: id, name: name),
-      nav: PlayerMenuNav(page),
-    ),
-  LibraryContext(:final id, :final name) => (page, ref) => libraryMenu(
-    page,
-    ref,
-    libraryId: id,
-    name: name,
-    nav: PlayerMenuNav(page),
-  ),
-  // A station is its seed's menu — around an artist that is the daily mix's own set of actions.
-  // A track seed has none: a station carries no track row to act on, only the seed's id.
-  RadioContext(:final id, :final name, :final stationKind) =>
-    switch (stationKind) {
-      StationKind.album => (page, ref) => albumMenu(
+EntityMenuBuilder? playContextMenu(PlayContext playContext) =>
+    switch (playContext) {
+      AlbumContext(:final id, :final name) => (page, ref) => albumMenu(
         page,
         ref,
         AlbumLike(id: id, title: name),
         nav: PlayerMenuNav(page),
       ),
-      StationKind.genre => (page, ref) => genreMenu(
+      ArtistContext(:final id, :final name) => (page, ref) => artistMenu(
         page,
         ref,
-        slug: id,
-        name: name,
+        ArtistLike(id: id, name: name),
         nav: PlayerMenuNav(page),
       ),
-      StationKind.playlist => (page, ref) => playlistMenu(
+      PlaylistContext(:final id, :final name) => (page, ref) => playlistMenu(
         page,
         ref,
         PlaylistLike(id: id, name: name),
         nav: PlayerMenuNav(page),
       ),
-      StationKind.track => null,
-      StationKind.artist || null => (page, ref) => mixMenu(
+      SmartPlaylistContext(:final id, :final name) =>
+        (page, ref) => smartPlaylistMenu(
+          page,
+          ref,
+          PlaylistLike(id: id, name: name),
+          nav: PlayerMenuNav(page),
+        ),
+      LibraryContext(:final id, :final name) => (page, ref) => libraryMenu(
         page,
         ref,
-        MixLike(seedArtistId: id, title: name),
+        libraryId: id,
+        name: name,
         nav: PlayerMenuNav(page),
       ),
-    },
-  LikedContext() || SearchContext() => null,
-};
+      // A station is its seed's menu — around an artist that is the daily mix's own set of actions.
+      // A track seed has none: a station carries no track row to act on, only the seed's id.
+      RadioContext(:final id, :final name, :final stationKind) =>
+        switch (stationKind) {
+          StationKind.album => (page, ref) => albumMenu(
+            page,
+            ref,
+            AlbumLike(id: id, title: name),
+            nav: PlayerMenuNav(page),
+          ),
+          StationKind.genre => (page, ref) => genreMenu(
+            page,
+            ref,
+            slug: id,
+            name: name,
+            nav: PlayerMenuNav(page),
+          ),
+          StationKind.playlist => (page, ref) => playlistMenu(
+            page,
+            ref,
+            PlaylistLike(id: id, name: name),
+            nav: PlayerMenuNav(page),
+          ),
+          StationKind.track => null,
+          StationKind.artist || null => (page, ref) => mixMenu(
+            page,
+            ref,
+            MixLike(seedArtistId: id, title: name),
+            nav: PlayerMenuNav(page),
+          ),
+        },
+      LikedContext() || SearchContext() => null,
+    };

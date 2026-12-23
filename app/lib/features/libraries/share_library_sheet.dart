@@ -170,9 +170,8 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     } on Object {
       if (!mounted) return;
       setState(() => _sharing = null);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t(LibraryKeys.shareFailed))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t(LibraryKeys.shareFailed))));
     }
   }
 }

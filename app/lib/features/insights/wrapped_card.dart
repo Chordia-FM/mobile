@@ -313,9 +313,8 @@ class _Thumb extends StatelessWidget {
                   child: Text(
                     entry.name.runes.isEmpty
                         ? '?'
-                        : String.fromCharCode(
-                            entry.name.runes.first,
-                          ).toUpperCase(),
+                        : String.fromCharCode(entry.name.runes.first)
+                              .toUpperCase(),
                     style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w700,

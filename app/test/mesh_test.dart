@@ -310,41 +310,44 @@ void main() {
       await harness.dispose();
     });
 
-    test('a non-player kind reaches the refresh bus and never the mesh', () async {
-      final harness = Harness();
-      await harness.start();
+    test(
+      'a non-player kind reaches the refresh bus and never the mesh',
+      () async {
+        final harness = Harness();
+        await harness.start();
 
-      final delivered = <String>[];
-      harness.controller.messages.listen(
-        (message) => delivered.add(message.type),
-      );
+        final delivered = <String>[];
+        harness.controller.messages.listen(
+          (message) => delivered.add(message.type),
+        );
 
-      harness.socket
-        ..receive({'kind': 'catalog'})
-        ..receive({'kind': 'playlist', 'id': 'pl-1'})
-        ..receive({
-          'kind': 'player',
-          'payload': {
-            'type': 'announce',
-            'tabId': 'tab-b',
-            'label': 'Desktop',
-            'at': harness.now,
-            'seq': 1,
-          },
-        });
-      await pump();
+        harness.socket
+          ..receive({'kind': 'catalog'})
+          ..receive({'kind': 'playlist', 'id': 'pl-1'})
+          ..receive({
+            'kind': 'player',
+            'payload': {
+              'type': 'announce',
+              'tabId': 'tab-b',
+              'label': 'Desktop',
+              'at': harness.now,
+              'seq': 1,
+            },
+          });
+        await pump();
 
-      // A `catalog` frame decoded as a mesh message would be dropped silently; the failure this
-      // guards is the opposite one, where a view refresh is handed to the player.
-      expect(delivered, ['announce']);
-      expect(harness.busKeys, ['catalog', 'playlist:pl-1']);
-      expect(
-        harness.controller.state.devices.map((device) => device.tabId),
-        contains('tab-b'),
-      );
+        // A `catalog` frame decoded as a mesh message would be dropped silently; the failure this
+        // guards is the opposite one, where a view refresh is handed to the player.
+        expect(delivered, ['announce']);
+        expect(harness.busKeys, ['catalog', 'playlist:pl-1']);
+        expect(
+          harness.controller.state.devices.map((device) => device.tabId),
+          contains('tab-b'),
+        );
 
-      await harness.dispose();
-    });
+        await harness.dispose();
+      },
+    );
 
     test('a player frame with no payload reaches nothing at all', () async {
       final harness = Harness();
@@ -701,54 +704,57 @@ void main() {
       },
     );
 
-    test('a hand-off restores the queue here and lands on the playhead', () async {
-      handler.resolveSource = (entry) async => StreamedSource(
-        track: entry,
-        libraryId: entry.libraryId,
-        trackRef: entry.trackRef,
-        profile: QualityProfile.high,
-      );
-      final playback = MeshPlayback(
-        controller: harness.controller,
-        handler: handler,
-        queue: queue,
-        engine: engine,
-        clock: () => harness.now,
-      )..start();
+    test(
+      'a hand-off restores the queue here and lands on the playhead',
+      () async {
+        handler.resolveSource = (entry) async => StreamedSource(
+          track: entry,
+          libraryId: entry.libraryId,
+          trackRef: entry.trackRef,
+          profile: QualityProfile.high,
+        );
+        final playback = MeshPlayback(
+          controller: harness.controller,
+          handler: handler,
+          queue: queue,
+          engine: engine,
+          clock: () => harness.now,
+        )..start();
 
-      final handed = PlayerSyncSnapshot(
-        current: track('t2'),
-        queue: [track('t1'), track('t2')],
-        history: const [],
-        currentIndex: 1,
-        state: sync.PlaybackState.playing,
-        shuffle: true,
-        repeat: RepeatMode.all,
-        volume: 1,
-        sleepTimer: null,
-        context: const AlbumContext(id: 'al-1', name: 'An album'),
-        positionMs: 61000,
-        durationMs: 200000,
-        // Measured four seconds ago, so the playhead this device lands on has to be interpolated
-        // forward rather than taken literally — a hand-off that rewinds is one people notice.
-        tickAt: harness.now - 4000,
-      );
+        final handed = PlayerSyncSnapshot(
+          current: track('t2'),
+          queue: [track('t1'), track('t2')],
+          history: const [],
+          currentIndex: 1,
+          state: sync.PlaybackState.playing,
+          shuffle: true,
+          repeat: RepeatMode.all,
+          volume: 1,
+          sleepTimer: null,
+          context: const AlbumContext(id: 'al-1', name: 'An album'),
+          positionMs: 61000,
+          durationMs: 200000,
+          // Measured four seconds ago, so the playhead this device lands on has to be interpolated
+          // forward rather than taken literally — a hand-off that rewinds is one people notice.
+          tickAt: harness.now - 4000,
+        );
 
-      final adopting = playback.adopt(handed);
-      await pump();
-      engine.statesCtl.add(EngineState.ready);
-      await adopting;
+        final adopting = playback.adopt(handed);
+        await pump();
+        engine.statesCtl.add(EngineState.ready);
+        await adopting;
 
-      expect(queue.queue.map((entry) => entry.id), ['t1', 't2']);
-      expect(queue.currentIndex, 1);
-      expect(queue.shuffle, isTrue);
-      expect(queue.repeat, RepeatMode.all);
-      expect(queue.context, const AlbumContext(id: 'al-1', name: 'An album'));
-      expect(engine.calls, containsAllInOrder(['load', 'seek']));
-      expect(engine.seekedTo, const Duration(milliseconds: 65000));
+        expect(queue.queue.map((entry) => entry.id), ['t1', 't2']);
+        expect(queue.currentIndex, 1);
+        expect(queue.shuffle, isTrue);
+        expect(queue.repeat, RepeatMode.all);
+        expect(queue.context, const AlbumContext(id: 'al-1', name: 'An album'));
+        expect(engine.calls, containsAllInOrder(['load', 'seek']));
+        expect(engine.seekedTo, const Duration(milliseconds: 65000));
 
-      await playback.dispose();
-    });
+        await playback.dispose();
+      },
+    );
 
     test('with no owner the same transport drives the local engine', () async {
       final transport = MeshTransport(

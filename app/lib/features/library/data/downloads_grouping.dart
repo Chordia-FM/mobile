@@ -61,9 +61,8 @@ List<DownloadGroup> groupDownloads(List<DownloadedTrack> rows) {
   // half-permuted list and make the comparator inconsistent.
   final seen = {for (var i = 0; i < order.length; i++) order[i]: i};
   order.sort((a, b) {
-    final newest = _newestSavedAt(
-      buckets[b]!,
-    ).compareTo(_newestSavedAt(buckets[a]!));
+    final newest = _newestSavedAt(buckets[b]!)
+        .compareTo(_newestSavedAt(buckets[a]!));
     return newest != 0 ? newest : seen[a]!.compareTo(seen[b]!);
   });
 

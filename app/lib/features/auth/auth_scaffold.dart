@@ -74,9 +74,8 @@ class AuthErrorText extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 16),
     child: Text(
       message,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: ChordiaColors.danger),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: ChordiaColors.danger),
     ),
   );
 }

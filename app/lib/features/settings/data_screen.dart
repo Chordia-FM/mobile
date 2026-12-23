@@ -136,8 +136,10 @@ typedef PickImportFile = Future<PickedImport?> Function();
 final importFilePickerProvider = Provider<PickImportFile?>((ref) => null);
 
 /// Uploads an export and starts the job, or null when there is no hub session to upload to.
-typedef StartImport =
-    Future<void> Function(Uint8List bytes, ImportSource? source);
+typedef StartImport = Future<void> Function(
+  Uint8List bytes,
+  ImportSource? source,
+);
 
 /// The one call this screen makes that `DataApi` does not carry.
 ///
@@ -270,9 +272,8 @@ class _ImportRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.t;
     final locale = ref.watch(translationsProvider).locale;
-    final started = DateFormat.yMMMd(
-      locale,
-    ).format(DateTime.fromMillisecondsSinceEpoch(job.createdAt));
+    final started = DateFormat.yMMMd(locale)
+        .format(DateTime.fromMillisecondsSinceEpoch(job.createdAt));
     final running =
         job.status == ImportJobStatus.running ||
         job.status == ImportJobStatus.pending;

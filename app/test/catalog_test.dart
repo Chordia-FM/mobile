@@ -127,11 +127,11 @@ void main() {
       // The whole list, not the tapped row: an album has to keep playing after the song you
       // started it from.
       expect(player.queue, isNotNull);
-      expect(
-        player.queue!.map((entry) => entry.id),
-        ['t1', 't2', 't3'],
-        reason: 'the queue is the list, not the tapped row',
-      );
+      expect(player.queue!.map((entry) => entry.id), [
+        't1',
+        't2',
+        't3',
+      ], reason: 'the queue is the list, not the tapped row');
       expect(player.startIndex, 2);
       // Attribution: this is what "Playing from" reads and what the scrobble is credited to.
       expect(player.context, const AlbumContext(id: 'al-1', name: 'The Album'));

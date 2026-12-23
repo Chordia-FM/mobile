@@ -9,8 +9,10 @@ import 'realtime_event.dart';
 
 /// Creates the one-shot timer a coalescing window runs on. Injected so a test can fire a window by
 /// hand rather than waiting out five seconds of wall clock.
-typedef MeshTimerFactory =
-    Timer Function(Duration duration, void Function() onFire);
+typedef MeshTimerFactory = Timer Function(
+  Duration duration,
+  void Function() onFire,
+);
 
 Timer realMeshTimer(Duration duration, void Function() onFire) =>
     Timer(duration, onFire);

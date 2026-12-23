@@ -2914,26 +2914,24 @@ abstract class _$ChordiaDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$HubsTableCreateCompanionBuilder =
-    HubsCompanion Function({
-      required String id,
-      required String name,
-      required String apiBase,
-      Value<String?> frontendUrl,
-      required int addedAt,
-      Value<bool> isActive,
-      Value<int> rowid,
-    });
-typedef $$HubsTableUpdateCompanionBuilder =
-    HubsCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> apiBase,
-      Value<String?> frontendUrl,
-      Value<int> addedAt,
-      Value<bool> isActive,
-      Value<int> rowid,
-    });
+typedef $$HubsTableCreateCompanionBuilder = HubsCompanion Function({
+  required String id,
+  required String name,
+  required String apiBase,
+  Value<String?> frontendUrl,
+  required int addedAt,
+  Value<bool> isActive,
+  Value<int> rowid,
+});
+typedef $$HubsTableUpdateCompanionBuilder = HubsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> apiBase,
+  Value<String?> frontendUrl,
+  Value<int> addedAt,
+  Value<bool> isActive,
+  Value<int> rowid,
+});
 
 class $$HubsTableFilterComposer
     extends Composer<_$ChordiaDatabase, $HubsTable> {
@@ -3129,52 +3127,50 @@ typedef $$HubsTableProcessedTableManager =
       Hub,
       PrefetchHooks Function()
     >;
-typedef $$DownloadsTableCreateCompanionBuilder =
-    DownloadsCompanion Function({
-      required String trackId,
-      required String libraryId,
-      required String trackRef,
-      required String contentHash,
-      required String profile,
-      required String filePath,
-      required int sizeBytes,
-      required int savedAt,
-      required String title,
-      required String artist,
-      Value<String?> artistsJson,
-      Value<String?> album,
-      Value<String?> albumId,
-      required int durationMs,
-      Value<String?> coverSha,
-      Value<String?> advisory,
-      Value<String?> variantsJson,
-      Value<int?> trackNo,
-      Value<int?> discNo,
-      Value<int> rowid,
-    });
-typedef $$DownloadsTableUpdateCompanionBuilder =
-    DownloadsCompanion Function({
-      Value<String> trackId,
-      Value<String> libraryId,
-      Value<String> trackRef,
-      Value<String> contentHash,
-      Value<String> profile,
-      Value<String> filePath,
-      Value<int> sizeBytes,
-      Value<int> savedAt,
-      Value<String> title,
-      Value<String> artist,
-      Value<String?> artistsJson,
-      Value<String?> album,
-      Value<String?> albumId,
-      Value<int> durationMs,
-      Value<String?> coverSha,
-      Value<String?> advisory,
-      Value<String?> variantsJson,
-      Value<int?> trackNo,
-      Value<int?> discNo,
-      Value<int> rowid,
-    });
+typedef $$DownloadsTableCreateCompanionBuilder = DownloadsCompanion Function({
+  required String trackId,
+  required String libraryId,
+  required String trackRef,
+  required String contentHash,
+  required String profile,
+  required String filePath,
+  required int sizeBytes,
+  required int savedAt,
+  required String title,
+  required String artist,
+  Value<String?> artistsJson,
+  Value<String?> album,
+  Value<String?> albumId,
+  required int durationMs,
+  Value<String?> coverSha,
+  Value<String?> advisory,
+  Value<String?> variantsJson,
+  Value<int?> trackNo,
+  Value<int?> discNo,
+  Value<int> rowid,
+});
+typedef $$DownloadsTableUpdateCompanionBuilder = DownloadsCompanion Function({
+  Value<String> trackId,
+  Value<String> libraryId,
+  Value<String> trackRef,
+  Value<String> contentHash,
+  Value<String> profile,
+  Value<String> filePath,
+  Value<int> sizeBytes,
+  Value<int> savedAt,
+  Value<String> title,
+  Value<String> artist,
+  Value<String?> artistsJson,
+  Value<String?> album,
+  Value<String?> albumId,
+  Value<int> durationMs,
+  Value<String?> coverSha,
+  Value<String?> advisory,
+  Value<String?> variantsJson,
+  Value<int?> trackNo,
+  Value<int?> discNo,
+  Value<int> rowid,
+});
 
 class $$DownloadsTableFilterComposer
     extends Composer<_$ChordiaDatabase, $DownloadsTable> {
@@ -4226,18 +4222,16 @@ typedef $$ResponseCacheTableProcessedTableManager =
       CachedResponse,
       PrefetchHooks Function()
     >;
-typedef $$KeyValuesTableCreateCompanionBuilder =
-    KeyValuesCompanion Function({
-      required String key,
-      required String value,
-      Value<int> rowid,
-    });
-typedef $$KeyValuesTableUpdateCompanionBuilder =
-    KeyValuesCompanion Function({
-      Value<String> key,
-      Value<String> value,
-      Value<int> rowid,
-    });
+typedef $$KeyValuesTableCreateCompanionBuilder = KeyValuesCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$KeyValuesTableUpdateCompanionBuilder = KeyValuesCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
 
 class $$KeyValuesTableFilterComposer
     extends Composer<_$ChordiaDatabase, $KeyValuesTable> {
@@ -4324,22 +4318,16 @@ class $$KeyValuesTableTableManager
               $$KeyValuesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$KeyValuesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> key = const Value.absent(),
-                Value<String> value = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => KeyValuesCompanion(key: key, value: value, rowid: rowid),
-          createCompanionCallback:
-              ({
-                required String key,
-                required String value,
-                Value<int> rowid = const Value.absent(),
-              }) => KeyValuesCompanion.insert(
-                key: key,
-                value: value,
-                rowid: rowid,
-              ),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => KeyValuesCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => KeyValuesCompanion.insert(key: key, value: value, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),

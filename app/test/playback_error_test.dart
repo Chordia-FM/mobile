@@ -80,11 +80,10 @@ void main() {
       rig.fail(_transient);
       await pumpEventQueue();
       expect(rig.failures.map((f) => f.recovery), [PlaybackRecovery.retrying]);
-      expect(
-        rig.engine.loads,
-        ['t1', 't1'],
-        reason: 'a transient failure earns exactly one more attempt',
-      );
+      expect(rig.engine.loads, [
+        't1',
+        't1',
+      ], reason: 'a transient failure earns exactly one more attempt');
       expect(rig.queue.current?.id, 't1', reason: 'the retry is not a skip');
 
       rig.fail(_transient);
@@ -257,14 +256,13 @@ class _Rig {
         downloads: (_) async => null,
         quality: () => QualityProfile.original,
       ),
-      recordPlay:
-          (
-            track, {
-            required startedAt,
-            required msPlayed,
-            context,
-            source = PlaybackSource.ownLibrary,
-          }) async {},
+      recordPlay: (
+        track, {
+        required startedAt,
+        required msPlayed,
+        context,
+        source = PlaybackSource.ownLibrary,
+      }) async {},
       flush: ({bool force = false}) async {},
       reportNowPlaying: (_) {},
       readLoudness: (_) async => null,

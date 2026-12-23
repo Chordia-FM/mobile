@@ -252,8 +252,10 @@ abstract interface class AccentTick {
 }
 
 /// Schedules one tick. The seam that keeps the engine's timing testable without a real clock.
-typedef AccentScheduler =
-    AccentTick Function(Duration delay, void Function() run);
+typedef AccentScheduler = AccentTick Function(
+  Duration delay,
+  void Function() run,
+);
 
 class _TimerTick implements AccentTick {
   _TimerTick(this._timer);

@@ -383,21 +383,21 @@ class AdminOverview {
     activity: AdminActivity.fromJson(asObject(json['activity'])),
     catalog: AdminCatalog.fromJson(asObject(json['catalog'])),
     people: AdminPeople.fromJson(asObject(json['people'])),
-    playsSeries: asList(
-      json['plays_series'],
-    ).map((e) => AdminDayPoint.fromJson(asObject(e))).toList(),
-    signupsSeries: asList(
-      json['signups_series'],
-    ).map((e) => AdminSignupPoint.fromJson(asObject(e))).toList(),
-    topAlbums: asList(
-      json['top_albums'],
-    ).map((e) => AdminTopEntity.fromJson(asObject(e))).toList(),
-    topArtists: asList(
-      json['top_artists'],
-    ).map((e) => AdminTopEntity.fromJson(asObject(e))).toList(),
-    topTracks: asList(
-      json['top_tracks'],
-    ).map((e) => AdminTopEntity.fromJson(asObject(e))).toList(),
+    playsSeries: asList(json['plays_series'])
+        .map((e) => AdminDayPoint.fromJson(asObject(e)))
+        .toList(),
+    signupsSeries: asList(json['signups_series'])
+        .map((e) => AdminSignupPoint.fromJson(asObject(e)))
+        .toList(),
+    topAlbums: asList(json['top_albums'])
+        .map((e) => AdminTopEntity.fromJson(asObject(e)))
+        .toList(),
+    topArtists: asList(json['top_artists'])
+        .map((e) => AdminTopEntity.fromJson(asObject(e)))
+        .toList(),
+    topTracks: asList(json['top_tracks'])
+        .map((e) => AdminTopEntity.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -586,18 +586,18 @@ class AdminSystemHealth {
 
   factory AdminSystemHealth.fromJson(Map<String, Object?> json) =>
       AdminSystemHealth(
-        biggestTables: asList(
-          json['biggest_tables'],
-        ).map((e) => AdminTableSize.fromJson(asObject(e))).toList(),
+        biggestTables: asList(json['biggest_tables'])
+            .map((e) => AdminTableSize.fromJson(asObject(e)))
+            .toList(),
         dbBytes: asInt(json['db_bytes']),
         enrichment: AdminEnrichmentBacklog.fromJson(
           asObject(json['enrichment']),
         ),
         listeningEventsPartitions: asInt(json['listening_events_partitions']),
         migrationsApplied: asInt(json['migrations_applied']),
-        rollups: asList(
-          json['rollups'],
-        ).map((e) => AdminRollupStat.fromJson(asObject(e))).toList(),
+        rollups: asList(json['rollups'])
+            .map((e) => AdminRollupStat.fromJson(asObject(e)))
+            .toList(),
         version: asString(json['version']),
       );
 
@@ -796,9 +796,9 @@ class AdminUserPage {
   final int total;
 
   factory AdminUserPage.fromJson(Map<String, Object?> json) => AdminUserPage(
-    rows: asList(
-      json['rows'],
-    ).map((e) => AdminUserDetail.fromJson(asObject(e))).toList(),
+    rows: asList(json['rows'])
+        .map((e) => AdminUserDetail.fromJson(asObject(e)))
+        .toList(),
     total: asInt(json['total']),
   );
 
@@ -852,21 +852,21 @@ class AdminUserProfile {
   factory AdminUserProfile.fromJson(Map<String, Object?> json) =>
       AdminUserProfile(
         activeDays: asInt(json['active_days']),
-        libraries: asList(
-          json['libraries'],
-        ).map((e) => AdminUserLibrary.fromJson(asObject(e))).toList(),
+        libraries: asList(json['libraries'])
+            .map((e) => AdminUserLibrary.fromJson(asObject(e)))
+            .toList(),
         msPlayed: asInt(json['ms_played']),
         playlists: asInt(json['playlists']),
-        recentAudit: asList(
-          json['recent_audit'],
-        ).map((e) => AuditEntry.fromJson(asObject(e))).toList(),
-        sessions: asList(
-          json['sessions'],
-        ).map((e) => AdminSession.fromJson(asObject(e))).toList(),
+        recentAudit: asList(json['recent_audit'])
+            .map((e) => AuditEntry.fromJson(asObject(e)))
+            .toList(),
+        sessions: asList(json['sessions'])
+            .map((e) => AdminSession.fromJson(asObject(e)))
+            .toList(),
         user: AdminUserDetail.fromJson(asObject(json['user'])),
-        badges: asListOrNull(
-          json['badges'],
-        )?.map((e) => ProfileBadge.fromJson(asObject(e))).toList(),
+        badges: asListOrNull(json['badges'])
+            ?.map((e) => ProfileBadge.fromJson(asObject(e)))
+            .toList(),
         firstPlayMs: asIntOrNull(json['first_play_ms']),
         lastPlayMs: asIntOrNull(json['last_play_ms']),
         planGrant: json['plan_grant'] == null
@@ -1013,9 +1013,9 @@ class AlbumDetail {
     artist: asString(json['artist']),
     id: asString(json['id']),
     title: asString(json['title']),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     albumType: asStringOrNull(json['album_type']),
     artistId: asStringOrNull(json['artist_id']),
     artistImageUrl: asStringOrNull(json['artist_image_url']),
@@ -1026,9 +1026,9 @@ class AlbumDetail {
     mbid: asStringOrNull(json['mbid']),
     plays: asIntOrNull(json['plays']),
     releaseDate: asStringOrNull(json['release_date']),
-    secondaryTypes: asListOrNull(
-      json['secondary_types'],
-    )?.map((e) => asString(e)).toList(),
+    secondaryTypes: asListOrNull(json['secondary_types'])
+        ?.map((e) => asString(e))
+        .toList(),
     year: asIntOrNull(json['year']),
   );
 
@@ -1090,9 +1090,9 @@ class AlbumEdition {
     ownedCount: asInt(json['owned_count']),
     releaseMbid: asString(json['release_mbid']),
     total: asInt(json['total']),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => ExtRecording.fromJson(asObject(e))).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => ExtRecording.fromJson(asObject(e)))
+        .toList(),
     coverUrl: asStringOrNull(json['cover_url']),
   );
 
@@ -1226,9 +1226,9 @@ class AlbumTrackCoverage {
 
   factory AlbumTrackCoverage.fromJson(Map<String, Object?> json) =>
       AlbumTrackCoverage(
-        editions: asList(
-          json['editions'],
-        ).map((e) => AlbumEdition.fromJson(asObject(e))).toList(),
+        editions: asList(json['editions'])
+            .map((e) => AlbumEdition.fromJson(asObject(e)))
+            .toList(),
         refreshing: asBool(json['refreshing']),
         rgMbid: asString(json['rg_mbid']),
         title: asString(json['title']),
@@ -1273,9 +1273,9 @@ class ArtOptions {
   final List<ArtOption> options;
 
   factory ArtOptions.fromJson(Map<String, Object?> json) => ArtOptions(
-    options: asList(
-      json['options'],
-    ).map((e) => ArtOption.fromJson(asObject(e))).toList(),
+    options: asList(json['options'])
+        .map((e) => ArtOption.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -1343,13 +1343,13 @@ class ArtistCoverage {
   factory ArtistCoverage.fromJson(Map<String, Object?> json) => ArtistCoverage(
     artistId: asString(json['artist_id']),
     coveragePct: asDouble(json['coverage_pct']),
-    missing: asList(
-      json['missing'],
-    ).map((e) => ExtReleaseGroup.fromJson(asObject(e))).toList(),
+    missing: asList(json['missing'])
+        .map((e) => ExtReleaseGroup.fromJson(asObject(e)))
+        .toList(),
     name: asString(json['name']),
-    owned: asList(
-      json['owned'],
-    ).map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
+    owned: asList(json['owned'])
+        .map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
     refreshing: asBool(json['refreshing']),
     artistMbid: asStringOrNull(json['artist_mbid']),
   );
@@ -1449,14 +1449,14 @@ class ArtistDetail {
   final List<ArtistRelation>? related;
 
   factory ArtistDetail.fromJson(Map<String, Object?> json) => ArtistDetail(
-    albums: asList(
-      json['albums'],
-    ).map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
+    albums: asList(json['albums'])
+        .map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
     id: asString(json['id']),
     name: asString(json['name']),
-    topTracks: asList(
-      json['top_tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    topTracks: asList(json['top_tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     area: asStringOrNull(json['area']),
     artistType: asStringOrNull(json['artist_type']),
     bannerUrl: asStringOrNull(json['banner_url']),
@@ -1468,18 +1468,18 @@ class ArtistDetail {
     ended: asBoolOrNull(json['ended']),
     genres: asListOrNull(json['genres'])?.map((e) => asString(e)).toList(),
     imageUrl: asStringOrNull(json['image_url']),
-    labels: asListOrNull(
-      json['labels'],
-    )?.map((e) => ArtistLabel.fromJson(asObject(e))).toList(),
-    links: asListOrNull(
-      json['links'],
-    )?.map((e) => ArtistLink.fromJson(asObject(e))).toList(),
+    labels: asListOrNull(json['labels'])
+        ?.map((e) => ArtistLabel.fromJson(asObject(e)))
+        .toList(),
+    links: asListOrNull(json['links'])
+        ?.map((e) => ArtistLink.fromJson(asObject(e)))
+        .toList(),
     liveTrackCount: asIntOrNull(json['live_track_count']),
     mbid: asStringOrNull(json['mbid']),
     monthlyListeners: asIntOrNull(json['monthly_listeners']),
-    related: asListOrNull(
-      json['related'],
-    )?.map((e) => ArtistRelation.fromJson(asObject(e))).toList(),
+    related: asListOrNull(json['related'])
+        ?.map((e) => ArtistRelation.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -1923,9 +1923,9 @@ class AuditFacets {
 
   factory AuditFacets.fromJson(Map<String, Object?> json) => AuditFacets(
     actions: asList(json['actions']).map((e) => asString(e)).toList(),
-    actors: asList(
-      json['actors'],
-    ).map((e) => AuditActor.fromJson(asObject(e))).toList(),
+    actors: asList(json['actors'])
+        .map((e) => AuditActor.fromJson(asObject(e)))
+        .toList(),
     categories: asList(json['categories']).map((e) => asString(e)).toList(),
   );
 
@@ -1949,9 +1949,9 @@ class AuditPage {
   final int? nextBeforeId;
 
   factory AuditPage.fromJson(Map<String, Object?> json) => AuditPage(
-    rows: asList(
-      json['rows'],
-    ).map((e) => AuditEntry.fromJson(asObject(e))).toList(),
+    rows: asList(json['rows'])
+        .map((e) => AuditEntry.fromJson(asObject(e)))
+        .toList(),
     nextBeforeId: asIntOrNull(json['next_before_id']),
   );
 
@@ -2026,9 +2026,9 @@ class BadgeCatalogEntry {
         kind: asString(json['kind']),
         obtainable: asBool(json['obtainable']),
         availableUntil: asIntOrNull(json['available_until']),
-        history: asListOrNull(
-          json['history'],
-        )?.map((e) => BadgeCountPoint.fromJson(asObject(e))).toList(),
+        history: asListOrNull(json['history'])
+            ?.map((e) => BadgeCountPoint.fromJson(asObject(e)))
+            .toList(),
         remaining: asIntOrNull(json['remaining']),
       );
 
@@ -2354,17 +2354,17 @@ class BrowseTrack {
     album: asStringOrNull(json['album']),
     albumId: asStringOrNull(json['album_id']),
     artistId: asStringOrNull(json['artist_id']),
-    artists: asListOrNull(
-      json['artists'],
-    )?.map((e) => ArtistRef.fromJson(asObject(e))).toList(),
+    artists: asListOrNull(json['artists'])
+        ?.map((e) => ArtistRef.fromJson(asObject(e)))
+        .toList(),
     coverUrl: asStringOrNull(json['cover_url']),
     discNo: asIntOrNull(json['disc_no']),
     edition: asStringOrNull(json['edition']),
     plays: asIntOrNull(json['plays']),
     trackNo: asIntOrNull(json['track_no']),
-    variants: asListOrNull(
-      json['variants'],
-    )?.map((e) => TrackVariant.fromWire(e)).toList(),
+    variants: asListOrNull(json['variants'])
+        ?.map((e) => TrackVariant.fromWire(e))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -2551,9 +2551,9 @@ class CatalogSyncRequest {
   factory CatalogSyncRequest.fromJson(Map<String, Object?> json) =>
       CatalogSyncRequest(
         libraryId: asString(json['library_id']),
-        tracks: asList(
-          json['tracks'],
-        ).map((e) => SyncTrack.fromJson(asObject(e))).toList(),
+        tracks: asList(json['tracks'])
+            .map((e) => SyncTrack.fromJson(asObject(e)))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {
@@ -2581,12 +2581,12 @@ class CatalogSyncResponse {
   factory CatalogSyncResponse.fromJson(Map<String, Object?> json) =>
       CatalogSyncResponse(
         accepted: asInt(json['accepted']),
-        missingCovers: asList(
-          json['missing_covers'],
-        ).map((e) => asString(e)).toList(),
-        canonicalAlbumArtists: asListOrNull(
-          json['canonical_album_artists'],
-        )?.map((e) => AlbumArtistResolution.fromJson(asObject(e))).toList(),
+        missingCovers: asList(json['missing_covers'])
+            .map((e) => asString(e))
+            .toList(),
+        canonicalAlbumArtists: asListOrNull(json['canonical_album_artists'])
+            ?.map((e) => AlbumArtistResolution.fromJson(asObject(e)))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {
@@ -2723,9 +2723,9 @@ class ChartPage {
   final int windowStart;
 
   factory ChartPage.fromJson(Map<String, Object?> json) => ChartPage(
-    entries: asList(
-      json['entries'],
-    ).map((e) => ChartEntry.fromJson(asObject(e))).toList(),
+    entries: asList(json['entries'])
+        .map((e) => ChartEntry.fromJson(asObject(e)))
+        .toList(),
     kind: EntityKind.fromWire(json['kind']),
     offset: asInt(json['offset']),
     period: Period.fromWire(json['period']),
@@ -3135,9 +3135,9 @@ class Compatibility {
     displayName: asString(json['display_name']),
     handle: asString(json['handle']),
     score: asDouble(json['score']),
-    sharedArtists: asList(
-      json['shared_artists'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    sharedArtists: asList(json['shared_artists'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     userId: asString(json['user_id']),
     summary: json['summary'] == null
         ? null
@@ -3218,15 +3218,15 @@ class CoverageSummary {
         albumPct: asDouble(json['album_pct']),
         artistPct: asDouble(json['artist_pct']),
         completeArtists: asInt(json['complete_artists']),
-        excludedLibraryIds: asList(
-          json['excluded_library_ids'],
-        ).map((e) => asString(e)).toList(),
+        excludedLibraryIds: asList(json['excluded_library_ids'])
+            .map((e) => asString(e))
+            .toList(),
         includeShared: asBool(json['include_shared']),
         ownedRgs: asInt(json['owned_rgs']),
         pendingArtists: asInt(json['pending_artists']),
-        perLibrary: asList(
-          json['per_library'],
-        ).map((e) => LibraryCoverage.fromJson(asObject(e))).toList(),
+        perLibrary: asList(json['per_library'])
+            .map((e) => LibraryCoverage.fromJson(asObject(e)))
+            .toList(),
         totalRgs: asInt(json['total_rgs']),
         touchedArtists: asInt(json['touched_artists']),
       );
@@ -3358,9 +3358,9 @@ class DailyMixDetail {
     seedArtistName: asString(json['seed_artist_name']),
     subtitle: asString(json['subtitle']),
     title: asString(json['title']),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     imageUrl: asStringOrNull(json['image_url']),
   );
 
@@ -3576,9 +3576,9 @@ class DesktopRelease {
     notesUrl: asString(json['notes_url']),
     version: asString(json['version']),
     checksumsUrl: asStringOrNull(json['checksums_url']),
-    downloads: asListOrNull(
-      json['downloads'],
-    )?.map((e) => DesktopDownload.fromJson(asObject(e))).toList(),
+    downloads: asListOrNull(json['downloads'])
+        ?.map((e) => DesktopDownload.fromJson(asObject(e)))
+        .toList(),
     publishedAt: asIntOrNull(json['published_at']),
   );
 
@@ -3742,9 +3742,9 @@ class DiscoverReleaseGroup {
         coverUrl: asStringOrNull(json['cover_url']),
         firstReleaseDate: asStringOrNull(json['first_release_date']),
         primaryType: asStringOrNull(json['primary_type']),
-        secondaryTypes: asListOrNull(
-          json['secondary_types'],
-        )?.map((e) => asString(e)).toList(),
+        secondaryTypes: asListOrNull(json['secondary_types'])
+            ?.map((e) => asString(e))
+            .toList(),
         versionType: asStringOrNull(json['version_type']),
       );
 
@@ -3771,12 +3771,12 @@ class DiscoverResults {
 
   factory DiscoverResults.fromJson(Map<String, Object?> json) =>
       DiscoverResults(
-        artists: asList(
-          json['artists'],
-        ).map((e) => DiscoverArtist.fromJson(asObject(e))).toList(),
-        releaseGroups: asList(
-          json['release_groups'],
-        ).map((e) => DiscoverReleaseGroup.fromJson(asObject(e))).toList(),
+        artists: asList(json['artists'])
+            .map((e) => DiscoverArtist.fromJson(asObject(e)))
+            .toList(),
+        releaseGroups: asList(json['release_groups'])
+            .map((e) => DiscoverReleaseGroup.fromJson(asObject(e)))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {
@@ -3872,9 +3872,9 @@ class DiscoveryStats {
     ),
     period: Period.fromWire(json['period']),
     repeatRate: asDouble(json['repeat_rate']),
-    topNewArtists: asList(
-      json['top_new_artists'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    topNewArtists: asList(json['top_new_artists'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     tracksNew: asInt(json['tracks_new']),
     tracksPlayed: asInt(json['tracks_played']),
     tracksPlayedCompared: Compared.fromJson(
@@ -3945,9 +3945,9 @@ class Entitlements {
   factory Entitlements.fromJson(Map<String, Object?> json) => Entitlements(
     billingEnabled: asBoolOrNull(json['billing_enabled']),
     complimentary: asBoolOrNull(json['complimentary']),
-    features: asListOrNull(
-      json['features'],
-    )?.map((e) => Feature.fromWire(e)).toList(),
+    features: asListOrNull(json['features'])
+        ?.map((e) => Feature.fromWire(e))
+        .toList(),
     historyFrom: asIntOrNull(json['history_from']),
     premiumSince: asIntOrNull(json['premium_since']),
     retentionDays: asIntOrNull(json['retention_days']),
@@ -4002,12 +4002,12 @@ class EntityBreakdown {
         id: asString(json['id']),
         kind: EntityKind.fromWire(json['kind']),
         period: Period.fromWire(json['period']),
-        topAlbums: asList(
-          json['top_albums'],
-        ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-        topTracks: asList(
-          json['top_tracks'],
-        ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+        topAlbums: asList(json['top_albums'])
+            .map((e) => TopItem.fromJson(asObject(e)))
+            .toList(),
+        topTracks: asList(json['top_tracks'])
+            .map((e) => TopItem.fromJson(asObject(e)))
+            .toList(),
         windowEnd: asInt(json['window_end']),
         windowStart: asInt(json['window_start']),
         scope: StatsScope.tryFromWire(json['scope']),
@@ -4105,9 +4105,9 @@ class EntityStats {
     period: Period.fromWire(json['period']),
     totalMsPlayed: asInt(json['total_ms_played']),
     totalPlays: asInt(json['total_plays']),
-    trend: asList(
-      json['trend'],
-    ).map((e) => TimeBucket.fromJson(asObject(e))).toList(),
+    trend: asList(json['trend'])
+        .map((e) => TimeBucket.fromJson(asObject(e)))
+        .toList(),
     windowEnd: asInt(json['window_end']),
     windowStart: asInt(json['window_start']),
     firstPlayed: asIntOrNull(json['first_played']),
@@ -4165,9 +4165,9 @@ class EqConfig {
   final double? preamp;
 
   factory EqConfig.fromJson(Map<String, Object?> json) => EqConfig(
-    bands: asListOrNull(
-      json['bands'],
-    )?.map((e) => EqBand.fromJson(asObject(e))).toList(),
+    bands: asListOrNull(json['bands'])
+        ?.map((e) => EqBand.fromJson(asObject(e)))
+        .toList(),
     enabled: asBoolOrNull(json['enabled']),
     preamp: asDoubleOrNull(json['preamp']),
   );
@@ -4188,9 +4188,9 @@ class EqPreset {
   final double? preamp;
 
   factory EqPreset.fromJson(Map<String, Object?> json) => EqPreset(
-    bands: asList(
-      json['bands'],
-    ).map((e) => EqBand.fromJson(asObject(e))).toList(),
+    bands: asList(json['bands'])
+        .map((e) => EqBand.fromJson(asObject(e)))
+        .toList(),
     name: asString(json['name']),
     preamp: asDoubleOrNull(json['preamp']),
   );
@@ -4210,9 +4210,9 @@ class ExclusionsUpdate {
 
   factory ExclusionsUpdate.fromJson(Map<String, Object?> json) =>
       ExclusionsUpdate(
-        libraryIds: asList(
-          json['library_ids'],
-        ).map((e) => asString(e)).toList(),
+        libraryIds: asList(json['library_ids'])
+            .map((e) => asString(e))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {'library_ids': libraryIds};
@@ -4275,9 +4275,9 @@ class ExplorerPage {
   final bool? totalCapped;
 
   factory ExplorerPage.fromJson(Map<String, Object?> json) => ExplorerPage(
-    rows: asList(
-      json['rows'],
-    ).map((e) => ExplorerRow.fromJson(asObject(e))).toList(),
+    rows: asList(json['rows'])
+        .map((e) => ExplorerRow.fromJson(asObject(e)))
+        .toList(),
     table: ExplorerTable.fromJson(asObject(json['table'])),
     total: asInt(json['total']),
     totalCapped: asBoolOrNull(json['total_capped']),
@@ -4353,9 +4353,9 @@ class ExplorerTable {
   final int? sizeBytes;
 
   factory ExplorerTable.fromJson(Map<String, Object?> json) => ExplorerTable(
-    columns: asList(
-      json['columns'],
-    ).map((e) => ExplorerColumn.fromJson(asObject(e))).toList(),
+    columns: asList(json['columns'])
+        .map((e) => ExplorerColumn.fromJson(asObject(e)))
+        .toList(),
     key: asString(json['key']),
     label: asString(json['label']),
     rowCount: asInt(json['row_count']),
@@ -4420,9 +4420,9 @@ class ExtArtistDetail {
         mbid: asString(json['mbid']),
         name: asString(json['name']),
         refreshing: asBool(json['refreshing']),
-        releaseGroups: asList(
-          json['release_groups'],
-        ).map((e) => DiscoverReleaseGroup.fromJson(asObject(e))).toList(),
+        releaseGroups: asList(json['release_groups'])
+            .map((e) => DiscoverReleaseGroup.fromJson(asObject(e)))
+            .toList(),
         bio: asStringOrNull(json['bio']),
         catalogArtistId: asStringOrNull(json['catalog_artist_id']),
         disambiguation: asStringOrNull(json['disambiguation']),
@@ -4521,9 +4521,9 @@ class ExtReleaseGroup {
         coverUrl: asStringOrNull(json['cover_url']),
         firstReleaseDate: asStringOrNull(json['first_release_date']),
         primaryType: asStringOrNull(json['primary_type']),
-        secondaryTypes: asListOrNull(
-          json['secondary_types'],
-        )?.map((e) => asString(e)).toList(),
+        secondaryTypes: asListOrNull(json['secondary_types'])
+            ?.map((e) => asString(e))
+            .toList(),
         trackTotal: asIntOrNull(json['track_total']),
       );
 
@@ -4655,9 +4655,9 @@ class FollowInput {
 
   factory FollowInput.fromJson(Map<String, Object?> json) => FollowInput(
     artistMbid: asString(json['artist_mbid']),
-    monitorTypes: asListOrNull(
-      json['monitor_types'],
-    )?.map((e) => asString(e)).toList(),
+    monitorTypes: asListOrNull(json['monitor_types'])
+        ?.map((e) => asString(e))
+        .toList(),
     name: asStringOrNull(json['name']),
   );
 
@@ -4681,9 +4681,9 @@ class FollowPage {
   final int? nextOffset;
 
   factory FollowPage.fromJson(Map<String, Object?> json) => FollowPage(
-    items: asList(
-      json['items'],
-    ).map((e) => FollowUser.fromJson(asObject(e))).toList(),
+    items: asList(json['items'])
+        .map((e) => FollowUser.fromJson(asObject(e)))
+        .toList(),
     total: asInt(json['total']),
     nextOffset: asIntOrNull(json['next_offset']),
   );
@@ -4752,9 +4752,9 @@ class FollowedArtist {
     artistMbid: asString(json['artist_mbid']),
     createdAt: asInt(json['created_at']),
     imageUrl: asStringOrNull(json['image_url']),
-    monitorTypes: asListOrNull(
-      json['monitor_types'],
-    )?.map((e) => asString(e)).toList(),
+    monitorTypes: asListOrNull(json['monitor_types'])
+        ?.map((e) => asString(e))
+        .toList(),
     name: asStringOrNull(json['name']),
     ownedArtistId: asStringOrNull(json['owned_artist_id']),
   );
@@ -4965,15 +4965,15 @@ class GenreDetail {
     artistCount: asInt(json['artist_count']),
     name: asString(json['name']),
     slug: asString(json['slug']),
-    topAlbums: asListOrNull(
-      json['top_albums'],
-    )?.map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
-    topArtists: asListOrNull(
-      json['top_artists'],
-    )?.map((e) => BrowseArtist.fromJson(asObject(e))).toList(),
-    topTracks: asListOrNull(
-      json['top_tracks'],
-    )?.map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    topAlbums: asListOrNull(json['top_albums'])
+        ?.map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
+    topArtists: asListOrNull(json['top_artists'])
+        ?.map((e) => BrowseArtist.fromJson(asObject(e)))
+        .toList(),
+    topTracks: asListOrNull(json['top_tracks'])
+        ?.map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     variants: asListOrNull(json['variants'])?.map((e) => asString(e)).toList(),
   );
 
@@ -5047,9 +5047,9 @@ class GenreTrend {
   final List<String> genres;
 
   factory GenreTrend.fromJson(Map<String, Object?> json) => GenreTrend(
-    buckets: asList(
-      json['buckets'],
-    ).map((e) => GenreTrendBucket.fromJson(asObject(e))).toList(),
+    buckets: asList(json['buckets'])
+        .map((e) => GenreTrendBucket.fromJson(asObject(e)))
+        .toList(),
     genres: asList(json['genres']).map((e) => asString(e)).toList(),
   );
 
@@ -5244,9 +5244,9 @@ class HistoryPage {
   final int? nextBeforeMs;
 
   factory HistoryPage.fromJson(Map<String, Object?> json) => HistoryPage(
-    entries: asList(
-      json['entries'],
-    ).map((e) => HistoryEntry.fromJson(asObject(e))).toList(),
+    entries: asList(json['entries'])
+        .map((e) => HistoryEntry.fromJson(asObject(e)))
+        .toList(),
     nextBeforeId: asStringOrNull(json['next_before_id']),
     nextBeforeMs: asIntOrNull(json['next_before_ms']),
   );
@@ -5529,9 +5529,9 @@ class ImportJobsResponse {
 
   factory ImportJobsResponse.fromJson(Map<String, Object?> json) =>
       ImportJobsResponse(
-        jobs: asList(
-          json['jobs'],
-        ).map((e) => ImportJob.fromJson(asObject(e))).toList(),
+        jobs: asList(json['jobs'])
+            .map((e) => ImportJob.fromJson(asObject(e)))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {
@@ -5685,16 +5685,16 @@ class LabelDetail {
   final String? mbid;
 
   factory LabelDetail.fromJson(Map<String, Object?> json) => LabelDetail(
-    albums: asList(
-      json['albums'],
-    ).map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
+    albums: asList(json['albums'])
+        .map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
     name: asString(json['name']),
     country: asStringOrNull(json['country']),
     defunct: asStringOrNull(json['defunct']),
     description: asStringOrNull(json['description']),
-    formerNames: asListOrNull(
-      json['former_names'],
-    )?.map((e) => asString(e)).toList(),
+    formerNames: asListOrNull(json['former_names'])
+        ?.map((e) => asString(e))
+        .toList(),
     founded: asStringOrNull(json['founded']),
     id: asStringOrNull(json['id']),
     labelType: asStringOrNull(json['label_type']),
@@ -6069,21 +6069,21 @@ class LikedStats {
   final int? lastLiked;
 
   factory LikedStats.fromJson(Map<String, Object?> json) => LikedStats(
-    history: asList(
-      json['history'],
-    ).map((e) => LikedPoint.fromJson(asObject(e))).toList(),
+    history: asList(json['history'])
+        .map((e) => LikedPoint.fromJson(asObject(e)))
+        .toList(),
     likedPlays: asInt(json['liked_plays']),
     neverPlayed: asInt(json['never_played']),
     playedLiked: asInt(json['played_liked']),
     playedTracks: asInt(json['played_tracks']),
-    topArtists: asList(
-      json['top_artists'],
-    ).map((e) => LikedArtist.fromJson(asObject(e))).toList(),
+    topArtists: asList(json['top_artists'])
+        .map((e) => LikedArtist.fromJson(asObject(e)))
+        .toList(),
     total: asInt(json['total']),
     totalDurationMs: asInt(json['total_duration_ms']),
-    unlikedFavourites: asList(
-      json['unliked_favourites'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    unlikedFavourites: asList(json['unliked_favourites'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     firstLiked: asIntOrNull(json['first_liked']),
     lastLiked: asIntOrNull(json['last_liked']),
   );
@@ -6142,9 +6142,9 @@ class ListeningCharts {
         clock: asList(json['clock']).map((e) => asInt(e)).toList(),
         clockGrid: ClockGrid.fromJson(asObject(json['clock_grid'])),
         granularity: BucketGranularity.fromWire(json['granularity']),
-        overTime: asList(
-          json['over_time'],
-        ).map((e) => TimeBucket.fromJson(asObject(e))).toList(),
+        overTime: asList(json['over_time'])
+            .map((e) => TimeBucket.fromJson(asObject(e)))
+            .toList(),
         period: Period.fromWire(json['period']),
         timezone: asString(json['timezone']),
         weekday: asList(json['weekday']).map((e) => asInt(e)).toList(),
@@ -6313,14 +6313,14 @@ class ListeningRecords {
         biggestDayCompared: Compared.fromJson(
           asObject(json['biggest_day_compared']),
         ),
-        milestones: asList(
-          json['milestones'],
-        ).map((e) => Milestone.fromJson(asObject(e))).toList(),
+        milestones: asList(json['milestones'])
+            .map((e) => Milestone.fromJson(asObject(e)))
+            .toList(),
         period: Period.fromWire(json['period']),
         timezone: asString(json['timezone']),
-        topSessions: asList(
-          json['top_sessions'],
-        ).map((e) => ListeningSession.fromJson(asObject(e))).toList(),
+        topSessions: asList(json['top_sessions'])
+            .map((e) => ListeningSession.fromJson(asObject(e)))
+            .toList(),
         windowEnd: asInt(json['window_end']),
         windowStart: asInt(json['window_start']),
         biggestDay: json['biggest_day'] == null
@@ -6418,9 +6418,9 @@ class LiveAlbum {
     artistId: asString(json['artist_id']),
     artistName: asString(json['artist_name']),
     sourceAlbumCount: asInt(json['source_album_count']),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     imageUrl: asStringOrNull(json['image_url']),
   );
 
@@ -6481,9 +6481,9 @@ class Lyrics {
   final String? youtubeVideoId;
 
   factory Lyrics.fromJson(Map<String, Object?> json) => Lyrics(
-    lines: asList(
-      json['lines'],
-    ).map((e) => LyricsLine.fromJson(asObject(e))).toList(),
+    lines: asList(json['lines'])
+        .map((e) => LyricsLine.fromJson(asObject(e)))
+        .toList(),
     syncType: LyricsSyncType.fromWire(json['sync_type']),
     trackId: asString(json['track_id']),
     manuallyEdited: asBoolOrNull(json['manually_edited']),
@@ -6838,9 +6838,9 @@ class OnThisDay {
 
   factory OnThisDay.fromJson(Map<String, Object?> json) => OnThisDay(
     timezone: asString(json['timezone']),
-    years: asList(
-      json['years'],
-    ).map((e) => OnThisDayYear.fromJson(asObject(e))).toList(),
+    years: asList(json['years'])
+        .map((e) => OnThisDayYear.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -6863,9 +6863,9 @@ class OnThisDayYear {
   final int year;
 
   factory OnThisDayYear.fromJson(Map<String, Object?> json) => OnThisDayYear(
-    entries: asList(
-      json['entries'],
-    ).map((e) => HistoryEntry.fromJson(asObject(e))).toList(),
+    entries: asList(json['entries'])
+        .map((e) => HistoryEntry.fromJson(asObject(e)))
+        .toList(),
     plays: asInt(json['plays']),
     year: asInt(json['year']),
   );
@@ -7133,9 +7133,9 @@ class PlansResponse {
 
   factory PlansResponse.fromJson(Map<String, Object?> json) => PlansResponse(
     billingEnabled: asBool(json['billing_enabled']),
-    plans: asList(
-      json['plans'],
-    ).map((e) => PlanInfo.fromJson(asObject(e))).toList(),
+    plans: asList(json['plans'])
+        .map((e) => PlanInfo.fromJson(asObject(e)))
+        .toList(),
     freeRetentionDays: asIntOrNull(json['free_retention_days']),
   );
 
@@ -7211,9 +7211,9 @@ class Playlist {
     id: asString(json['id']),
     name: asString(json['name']),
     trackCount: asInt(json['track_count']),
-    autoCoverUrls: asListOrNull(
-      json['auto_cover_urls'],
-    )?.map((e) => asString(e)).toList(),
+    autoCoverUrls: asListOrNull(json['auto_cover_urls'])
+        ?.map((e) => asString(e))
+        .toList(),
     collaborative: asBoolOrNull(json['collaborative']),
     coverUrl: asStringOrNull(json['cover_url']),
     owned: asBoolOrNull(json['owned']),
@@ -7286,16 +7286,16 @@ class PlaylistDetail {
     id: asString(json['id']),
     name: asString(json['name']),
     owner: PublicUser.fromJson(asObject(json['owner'])),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
-    autoCoverUrls: asListOrNull(
-      json['auto_cover_urls'],
-    )?.map((e) => asString(e)).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
+    autoCoverUrls: asListOrNull(json['auto_cover_urls'])
+        ?.map((e) => asString(e))
+        .toList(),
     canEdit: asBoolOrNull(json['can_edit']),
-    collaborators: asListOrNull(
-      json['collaborators'],
-    )?.map((e) => PublicUser.fromJson(asObject(e))).toList(),
+    collaborators: asListOrNull(json['collaborators'])
+        ?.map((e) => PublicUser.fromJson(asObject(e)))
+        .toList(),
     coverUrl: asStringOrNull(json['cover_url']),
     description: asStringOrNull(json['description']),
     owned: asBoolOrNull(json['owned']),
@@ -7421,15 +7421,15 @@ class PlaylistStats {
     granularity: BucketGranularity.fromWire(json['granularity']),
     id: asString(json['id']),
     period: Period.fromWire(json['period']),
-    topTracks: asList(
-      json['top_tracks'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    topTracks: asList(json['top_tracks'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     totalMsPlayed: asInt(json['total_ms_played']),
     totalPlays: asInt(json['total_plays']),
     trackingSince: asInt(json['tracking_since']),
-    trend: asList(
-      json['trend'],
-    ).map((e) => TimeBucket.fromJson(asObject(e))).toList(),
+    trend: asList(json['trend'])
+        .map((e) => TimeBucket.fromJson(asObject(e)))
+        .toList(),
     windowEnd: asInt(json['window_end']),
     windowStart: asInt(json['window_start']),
     firstPlayed: asIntOrNull(json['first_played']),
@@ -7889,29 +7889,29 @@ class PublicProfile {
   factory PublicProfile.fromJson(Map<String, Object?> json) => PublicProfile(
     createdAt: asInt(json['created_at']),
     private: asBool(json['private']),
-    recent: asList(
-      json['recent'],
-    ).map((e) => RecentPlay.fromJson(asObject(e))).toList(),
-    topArtists: asList(
-      json['top_artists'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    topTracks: asList(
-      json['top_tracks'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    recent: asList(json['recent'])
+        .map((e) => RecentPlay.fromJson(asObject(e)))
+        .toList(),
+    topArtists: asList(json['top_artists'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    topTracks: asList(json['top_tracks'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     totalPlays: asInt(json['total_plays']),
     user: PublicUser.fromJson(asObject(json['user'])),
     accent: json['accent'] == null
         ? null
         : ProfileAccent.fromJson(asObject(json['accent'])),
-    badges: asListOrNull(
-      json['badges'],
-    )?.map((e) => ProfileBadge.fromJson(asObject(e))).toList(),
+    badges: asListOrNull(json['badges'])
+        ?.map((e) => ProfileBadge.fromJson(asObject(e)))
+        .toList(),
     bannerUrl: asStringOrNull(json['banner_url']),
     bio: asStringOrNull(json['bio']),
     canFollow: asBoolOrNull(json['can_follow']),
-    followedArtists: asListOrNull(
-      json['followed_artists'],
-    )?.map((e) => ProfileArtist.fromJson(asObject(e))).toList(),
+    followedArtists: asListOrNull(json['followed_artists'])
+        ?.map((e) => ProfileArtist.fromJson(asObject(e)))
+        .toList(),
     followerCount: asIntOrNull(json['follower_count']),
     followersVisible: asBoolOrNull(json['followers_visible']),
     followingCount: asIntOrNull(json['following_count']),
@@ -7919,13 +7919,13 @@ class PublicProfile {
     followsViewer: asBoolOrNull(json['follows_viewer']),
     friendship: FriendshipStatus.tryFromWire(json['friendship']),
     hidden: asBoolOrNull(json['hidden']),
-    links: asListOrNull(
-      json['links'],
-    )?.map((e) => ProfileLink.fromJson(asObject(e))).toList(),
+    links: asListOrNull(json['links'])
+        ?.map((e) => ProfileLink.fromJson(asObject(e)))
+        .toList(),
     playlistCount: asIntOrNull(json['playlist_count']),
-    playlists: asListOrNull(
-      json['playlists'],
-    )?.map((e) => Playlist.fromJson(asObject(e))).toList(),
+    playlists: asListOrNull(json['playlists'])
+        ?.map((e) => Playlist.fromJson(asObject(e)))
+        .toList(),
     viewerFollows: asBoolOrNull(json['viewer_follows']),
   );
 
@@ -8120,16 +8120,16 @@ class RankMovers {
   final Period period;
 
   factory RankMovers.fromJson(Map<String, Object?> json) => RankMovers(
-    climbers: asList(
-      json['climbers'],
-    ).map((e) => RankMove.fromJson(asObject(e))).toList(),
-    fallers: asList(
-      json['fallers'],
-    ).map((e) => RankMove.fromJson(asObject(e))).toList(),
+    climbers: asList(json['climbers'])
+        .map((e) => RankMove.fromJson(asObject(e)))
+        .toList(),
+    fallers: asList(json['fallers'])
+        .map((e) => RankMove.fromJson(asObject(e)))
+        .toList(),
     kind: EntityKind.fromWire(json['kind']),
-    newcomers: asList(
-      json['newcomers'],
-    ).map((e) => ChartEntry.fromJson(asObject(e))).toList(),
+    newcomers: asList(json['newcomers'])
+        .map((e) => ChartEntry.fromJson(asObject(e)))
+        .toList(),
     period: Period.fromWire(json['period']),
   );
 
@@ -8429,9 +8429,9 @@ class ReorderBody {
   final List<PinRef> items;
 
   factory ReorderBody.fromJson(Map<String, Object?> json) => ReorderBody(
-    items: asList(
-      json['items'],
-    ).map((e) => PinRef.fromJson(asObject(e))).toList(),
+    items: asList(json['items'])
+        .map((e) => PinRef.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -8575,12 +8575,12 @@ class RoomState {
   final NowPlaying? nowPlaying;
 
   factory RoomState.fromJson(Map<String, Object?> json) => RoomState(
-    listeners: asList(
-      json['listeners'],
-    ).map((e) => PublicUser.fromJson(asObject(e))).toList(),
-    queue: asList(
-      json['queue'],
-    ).map((e) => QueueItem.fromJson(asObject(e))).toList(),
+    listeners: asList(json['listeners'])
+        .map((e) => PublicUser.fromJson(asObject(e)))
+        .toList(),
+    queue: asList(json['queue'])
+        .map((e) => QueueItem.fromJson(asObject(e)))
+        .toList(),
     roomId: asString(json['room_id']),
     title: asString(json['title']),
     currentDj: asStringOrNull(json['current_dj']),
@@ -8607,9 +8607,9 @@ class ScrobbleBatch {
   final List<ListeningEvent> events;
 
   factory ScrobbleBatch.fromJson(Map<String, Object?> json) => ScrobbleBatch(
-    events: asList(
-      json['events'],
-    ).map((e) => ListeningEvent.fromJson(asObject(e))).toList(),
+    events: asList(json['events'])
+        .map((e) => ListeningEvent.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -8637,9 +8637,9 @@ class ScrobbleBatchResponse {
       ScrobbleBatchResponse(
         accepted: asInt(json['accepted']),
         duplicates: asInt(json['duplicates']),
-        rejected: asListOrNull(
-          json['rejected'],
-        )?.map((e) => asString(e)).toList(),
+        rejected: asListOrNull(json['rejected'])
+            ?.map((e) => asString(e))
+            .toList(),
       );
 
   Map<String, Object?> toJson() => {
@@ -8721,18 +8721,18 @@ class SearchResults {
   final List<LabelSummary>? labels;
 
   factory SearchResults.fromJson(Map<String, Object?> json) => SearchResults(
-    albums: asList(
-      json['albums'],
-    ).map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
-    artists: asList(
-      json['artists'],
-    ).map((e) => BrowseArtist.fromJson(asObject(e))).toList(),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
-    labels: asListOrNull(
-      json['labels'],
-    )?.map((e) => LabelSummary.fromJson(asObject(e))).toList(),
+    albums: asList(json['albums'])
+        .map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
+    artists: asList(json['artists'])
+        .map((e) => BrowseArtist.fromJson(asObject(e)))
+        .toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
+    labels: asListOrNull(json['labels'])
+        ?.map((e) => LabelSummary.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -8868,9 +8868,9 @@ class ServerMessageQueueUpdated extends ServerMessage {
 
   factory ServerMessageQueueUpdated.fromJson(Map<String, Object?> json) =>
       ServerMessageQueueUpdated(
-        queue: asList(
-          json['queue'],
-        ).map((e) => QueueItem.fromJson(asObject(e))).toList(),
+        queue: asList(json['queue'])
+            .map((e) => QueueItem.fromJson(asObject(e)))
+            .toList(),
       );
 
   @override
@@ -9433,9 +9433,9 @@ class SmartPlaylist {
     id: asString(json['id']),
     name: asString(json['name']),
     rules: SmartRules.fromJson(asObject(json['rules'])),
-    autoCoverUrls: asListOrNull(
-      json['auto_cover_urls'],
-    )?.map((e) => asString(e)).toList(),
+    autoCoverUrls: asListOrNull(json['auto_cover_urls'])
+        ?.map((e) => asString(e))
+        .toList(),
     coverUrl: asStringOrNull(json['cover_url']),
     refreshIntervalMinutes: asIntOrNull(json['refresh_interval_minutes']),
     refreshOnComplete: asBoolOrNull(json['refresh_on_complete']),
@@ -9495,12 +9495,12 @@ class SmartPlaylistDetail {
         id: asString(json['id']),
         name: asString(json['name']),
         rules: SmartRules.fromJson(asObject(json['rules'])),
-        tracks: asList(
-          json['tracks'],
-        ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
-        autoCoverUrls: asListOrNull(
-          json['auto_cover_urls'],
-        )?.map((e) => asString(e)).toList(),
+        tracks: asList(json['tracks'])
+            .map((e) => BrowseTrack.fromJson(asObject(e)))
+            .toList(),
+        autoCoverUrls: asListOrNull(json['auto_cover_urls'])
+            ?.map((e) => asString(e))
+            .toList(),
         coverUrl: asStringOrNull(json['cover_url']),
         refreshIntervalMinutes: asIntOrNull(json['refresh_interval_minutes']),
         refreshOnComplete: asBoolOrNull(json['refresh_on_complete']),
@@ -9541,9 +9541,9 @@ class SmartPreview {
 
   factory SmartPreview.fromJson(Map<String, Object?> json) => SmartPreview(
     count: asInt(json['count']),
-    sample: asList(
-      json['sample'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    sample: asList(json['sample'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     countCapped: asBoolOrNull(json['count_capped']),
   );
 
@@ -9614,9 +9614,9 @@ class SmartRules {
   final SmartPeriod? sortPeriod;
 
   factory SmartRules.fromJson(Map<String, Object?> json) => SmartRules(
-    conditions: asListOrNull(
-      json['conditions'],
-    )?.map((e) => SmartCondition.fromJson(asObject(e))).toList(),
+    conditions: asListOrNull(json['conditions'])
+        ?.map((e) => SmartCondition.fromJson(asObject(e)))
+        .toList(),
     limit: asIntOrNull(json['limit']),
     matchMode: SmartMatch.tryFromWire(json['match_mode']),
     sort: SmartSort.tryFromWire(json['sort']),
@@ -9756,9 +9756,9 @@ class Station {
     seedName: asString(json['seed_name']),
     subtitle: asString(json['subtitle']),
     title: asString(json['title']),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
     imageUrl: asStringOrNull(json['image_url']),
     nextCursor: asStringOrNull(json['next_cursor']),
   );
@@ -10069,25 +10069,25 @@ class TasteSummary {
   final double timeOverlap;
 
   factory TasteSummary.fromJson(Map<String, Object?> json) => TasteSummary(
-    decades: asList(
-      json['decades'],
-    ).map((e) => DecadeSplit.fromJson(asObject(e))).toList(),
-    discoveredTogether: asList(
-      json['discovered_together'],
-    ).map((e) => DiscoveredTogether.fromJson(asObject(e))).toList(),
+    decades: asList(json['decades'])
+        .map((e) => DecadeSplit.fromJson(asObject(e)))
+        .toList(),
+    discoveredTogether: asList(json['discovered_together'])
+        .map((e) => DiscoveredTogether.fromJson(asObject(e)))
+        .toList(),
     eraOverlap: asDouble(json['era_overlap']),
-    hours: asList(
-      json['hours'],
-    ).map((e) => HourSplit.fromJson(asObject(e))).toList(),
-    sharedAlbums: asList(
-      json['shared_albums'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    sharedGenres: asList(
-      json['shared_genres'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    sharedTracks: asList(
-      json['shared_tracks'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    hours: asList(json['hours'])
+        .map((e) => HourSplit.fromJson(asObject(e)))
+        .toList(),
+    sharedAlbums: asList(json['shared_albums'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    sharedGenres: asList(json['shared_genres'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    sharedTracks: asList(json['shared_tracks'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     timeOverlap: asDouble(json['time_overlap']),
   );
 
@@ -10493,15 +10493,15 @@ class Trending {
   final List<BrowseTrack> tracks;
 
   factory Trending.fromJson(Map<String, Object?> json) => Trending(
-    albums: asList(
-      json['albums'],
-    ).map((e) => BrowseAlbum.fromJson(asObject(e))).toList(),
-    artists: asList(
-      json['artists'],
-    ).map((e) => BrowseArtist.fromJson(asObject(e))).toList(),
-    tracks: asList(
-      json['tracks'],
-    ).map((e) => BrowseTrack.fromJson(asObject(e))).toList(),
+    albums: asList(json['albums'])
+        .map((e) => BrowseAlbum.fromJson(asObject(e)))
+        .toList(),
+    artists: asList(json['artists'])
+        .map((e) => BrowseArtist.fromJson(asObject(e)))
+        .toList(),
+    tracks: asList(json['tracks'])
+        .map((e) => BrowseTrack.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -10577,9 +10577,9 @@ class UpdateProfile {
     bio: asStringOrNull(json['bio']),
     displayName: asStringOrNull(json['display_name']),
     handle: asStringOrNull(json['handle']),
-    links: asListOrNull(
-      json['links'],
-    )?.map((e) => ProfileLink.fromJson(asObject(e))).toList(),
+    links: asListOrNull(json['links'])
+        ?.map((e) => ProfileLink.fromJson(asObject(e)))
+        .toList(),
   );
 
   Map<String, Object?> toJson() => {
@@ -10664,9 +10664,9 @@ class UserProfile {
     handle: asString(json['handle']),
     id: asString(json['id']),
     avatarUrl: asStringOrNull(json['avatar_url']),
-    badges: asListOrNull(
-      json['badges'],
-    )?.map((e) => ProfileBadge.fromJson(asObject(e))).toList(),
+    badges: asListOrNull(json['badges'])
+        ?.map((e) => ProfileBadge.fromJson(asObject(e)))
+        .toList(),
     emailVerified: asBoolOrNull(json['email_verified']),
     entitlements: json['entitlements'] == null
         ? null
@@ -10816,18 +10816,18 @@ class UserSettings {
   factory UserSettings.fromJson(Map<String, Object?> json) => UserSettings(
     accent: asStringOrNull(json['accent']),
     accentMode: AccentMode.tryFromWire(json['accent_mode']),
-    accentPalette: asListOrNull(
-      json['accent_palette'],
-    )?.map((e) => asString(e)).toList(),
+    accentPalette: asListOrNull(json['accent_palette'])
+        ?.map((e) => asString(e))
+        .toList(),
     accentSpeed: AccentSpeed.tryFromWire(json['accent_speed']),
     autoplay: asBoolOrNull(json['autoplay']),
     crossfadeSeconds: asIntOrNull(json['crossfade_seconds']),
     defaultSurface: asStringOrNull(json['default_surface']),
     emailNotifications: asBoolOrNull(json['email_notifications']),
     eq: json['eq'] == null ? null : EqConfig.fromJson(asObject(json['eq'])),
-    eqPresets: asListOrNull(
-      json['eq_presets'],
-    )?.map((e) => EqPreset.fromJson(asObject(e))).toList(),
+    eqPresets: asListOrNull(json['eq_presets'])
+        ?.map((e) => EqPreset.fromJson(asObject(e)))
+        .toList(),
     followedArtistsVisibility: Audience.tryFromWire(
       json['followed_artists_visibility'],
     ),
@@ -10953,25 +10953,25 @@ class WrappedReport {
   final int windowStart;
 
   factory WrappedReport.fromJson(Map<String, Object?> json) => WrappedReport(
-    decades: asList(
-      json['decades'],
-    ).map((e) => DecadeBucket.fromJson(asObject(e))).toList(),
+    decades: asList(json['decades'])
+        .map((e) => DecadeBucket.fromJson(asObject(e)))
+        .toList(),
     fingerprint: FingerprintReport.fromJson(asObject(json['fingerprint'])),
     genreTrend: GenreTrend.fromJson(asObject(json['genre_trend'])),
     period: Period.fromWire(json['period']),
     timezone: asString(json['timezone']),
-    topAlbums: asList(
-      json['top_albums'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    topArtists: asList(
-      json['top_artists'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    topGenres: asList(
-      json['top_genres'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
-    topTracks: asList(
-      json['top_tracks'],
-    ).map((e) => TopItem.fromJson(asObject(e))).toList(),
+    topAlbums: asList(json['top_albums'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    topArtists: asList(json['top_artists'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    topGenres: asList(json['top_genres'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
+    topTracks: asList(json['top_tracks'])
+        .map((e) => TopItem.fromJson(asObject(e)))
+        .toList(),
     totalMsPlayed: asInt(json['total_ms_played']),
     totalMsPlayedCompared: Compared.fromJson(
       asObject(json['total_ms_played_compared']),

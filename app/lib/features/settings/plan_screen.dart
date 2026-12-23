@@ -72,9 +72,8 @@ class _CurrentPlan extends ConsumerWidget {
 
     String? date(int? epochMillis) => epochMillis == null
         ? null
-        : DateFormat.yMMMd(
-            locale,
-          ).format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
+        : DateFormat.yMMMd(locale)
+              .format(DateTime.fromMillisecondsSinceEpoch(epochMillis));
 
     final periodEnd = date(account.currentPeriodEnd);
     final since = date(entitlements.premiumSince);

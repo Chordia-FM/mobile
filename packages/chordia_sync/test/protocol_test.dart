@@ -7,21 +7,24 @@ import 'fixtures.dart';
 
 void main() {
   group('wire shape', () {
-    test('a snapshot frame carries the snapshot pre-serialised as a string', () {
-      final wire = PlayerSyncProtocol.encode(
-        SnapshotMessage(tabId: 'aaa', claimAt: 5, snapshot: testSnapshot()),
-      );
+    test(
+      'a snapshot frame carries the snapshot pre-serialised as a string',
+      () {
+        final wire = PlayerSyncProtocol.encode(
+          SnapshotMessage(tabId: 'aaa', claimAt: 5, snapshot: testSnapshot()),
+        );
 
-      expect(wire['type'], 'snapshot');
-      expect(wire['tabId'], 'aaa');
-      expect(wire['claimAt'], 5);
-      // The quirk the whole port hangs on: an object here instead of a string would make every web
-      // peer reject the frame.
-      expect(wire['snapshot'], isA<String>());
-      final embedded = jsonDecode(wire['snapshot'] as String) as Map;
-      expect(embedded['queue'], hasLength(2));
-      expect(embedded['currentIndex'], 0);
-    });
+        expect(wire['type'], 'snapshot');
+        expect(wire['tabId'], 'aaa');
+        expect(wire['claimAt'], 5);
+        // The quirk the whole port hangs on: an object here instead of a string would make every web
+        // peer reject the frame.
+        expect(wire['snapshot'], isA<String>());
+        final embedded = jsonDecode(wire['snapshot'] as String) as Map;
+        expect(embedded['queue'], hasLength(2));
+        expect(embedded['currentIndex'], 0);
+      },
+    );
 
     test(
       'a transfer frame carries the same pre-serialised snapshot, or null',

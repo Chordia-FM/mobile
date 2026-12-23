@@ -93,19 +93,22 @@ void main() {
       },
     );
 
-    test('a failed load keeps the playlist that is already on screen', () async {
-      final api = _FakePlaylistApi(_playlist(['t1']));
-      final controller = _controllerFor(api);
-      await controller.load();
+    test(
+      'a failed load keeps the playlist that is already on screen',
+      () async {
+        final api = _FakePlaylistApi(_playlist(['t1']));
+        final controller = _controllerFor(api);
+        await controller.load();
 
-      api.failDetail = true;
-      await controller.load();
+        api.failDetail = true;
+        await controller.load();
 
-      // A background refresh that fails is a reason to say so, not a reason to blank a playlist
-      // somebody is looking at.
-      expect(_ids(controller), ['t1']);
-      expect(controller.error, isNotNull);
-    });
+        // A background refresh that fails is a reason to say so, not a reason to blank a playlist
+        // somebody is looking at.
+        expect(_ids(controller), ['t1']);
+        expect(controller.error, isNotNull);
+      },
+    );
   });
 
   group('liked songs', () {
@@ -224,19 +227,22 @@ void main() {
       },
     );
 
-    test('a downloaded row maps back to the track it is a snapshot of', () async {
-      final dao = database.downloadsDao;
-      await dao.save(_download('m1', album: 'Mapped', albumId: 'alb-9'));
+    test(
+      'a downloaded row maps back to the track it is a snapshot of',
+      () async {
+        final dao = database.downloadsDao;
+        await dao.save(_download('m1', album: 'Mapped', albumId: 'alb-9'));
 
-      final track = browseTrackOf((await dao.all()).single);
-      expect(track.id, 'm1');
-      // The stream URL is built from the library's own id, not the Hub's — losing this in the
-      // mapping is what would make a downloaded song unplayable offline.
-      expect(track.trackRef, 'ref-m1');
-      expect(track.libraryId, 'lib-1');
-      // Stored as a bare hash, handed on in the path form every cover consumer expects.
-      expect(track.coverUrl, '/v1/images/${'0' * 64}');
-    });
+        final track = browseTrackOf((await dao.all()).single);
+        expect(track.id, 'm1');
+        // The stream URL is built from the library's own id, not the Hub's — losing this in the
+        // mapping is what would make a downloaded song unplayable offline.
+        expect(track.trackRef, 'ref-m1');
+        expect(track.libraryId, 'lib-1');
+        // Stored as a bare hash, handed on in the path form every cover consumer expects.
+        expect(track.coverUrl, '/v1/images/${'0' * 64}');
+      },
+    );
   });
 
   group('formatting', () {
