@@ -10,8 +10,8 @@ import 'package:chordia_sync/chordia_sync.dart'
         SearchContext,
         SmartPlaylistContext,
         StationKind;
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../catalog/catalog_routes.dart';
 import '../catalog/widgets/entity_menu.dart';

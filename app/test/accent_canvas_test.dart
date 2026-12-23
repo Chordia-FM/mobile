@@ -11,9 +11,9 @@ import 'package:chordia_mobile/data/accent/accent_surfaces.dart';
 import 'package:chordia_mobile/data/accent/oklab.dart';
 import 'package:chordia_mobile/widgets/cover_art.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 /// Where the accent that MOVES actually lands.

@@ -12,8 +12,8 @@ import 'package:chordia_sync/chordia_sync.dart'
         RadioContext,
         SmartPlaylistContext,
         StationCursor;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../app/providers.dart' show activeHubProvider, hubClientProvider;

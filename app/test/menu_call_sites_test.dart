@@ -11,10 +11,10 @@ import 'package:chordia_mobile/features/search/widgets/result_row.dart';
 import 'package:chordia_mobile/i18n/keys.g.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Whether the rows that HAVE a menu actually raise it.
 ///

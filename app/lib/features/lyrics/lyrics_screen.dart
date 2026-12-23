@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:chordia_api/chordia_api.dart';
 import 'package:chordia_sync/chordia_sync.dart' hide PlaybackState;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 // `ScrollDirection` is the rendering library's; `material.dart` does not re-export it, and it is
 // what tells a user-scroll notification apart from the view's own programmatic scroll.
 import 'package:flutter/rendering.dart' show ScrollDirection;

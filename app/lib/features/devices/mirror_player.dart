@@ -7,8 +7,8 @@ import 'dart:math' as math;
 // Prefixed: both Flutter's material library and the mesh export a `RepeatMode`, and the one this
 // screen means is the queue's.
 import 'package:chordia_sync/chordia_sync.dart' as sync show RepeatMode;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/theme.dart';

@@ -4,8 +4,8 @@ import 'dart:math' as math;
 import 'package:chordia_sync/chordia_sync.dart' hide PlaybackState;
 // Flutter's material library exports a `RepeatMode` of its own (for repeating animations). The
 // one this screen means is the queue's.
-import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' hide RepeatMode;
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/providers.dart';

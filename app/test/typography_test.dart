@@ -4,8 +4,8 @@ import 'package:chordia_mobile/app/theme.dart';
 import 'package:chordia_mobile/data/accent/accent_palette.dart';
 import 'package:chordia_mobile/data/accent/oklab.dart';
 import 'package:chordia_mobile/widgets/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The face, the scale and the press feedback — the three things that made the phone read as a
 /// different product from the web client even when the colours were right.

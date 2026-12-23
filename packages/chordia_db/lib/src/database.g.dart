@@ -3106,7 +3106,16 @@ class $$HubsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$HubsTable, Hub>(table),
+                  BaseReferences<_$ChordiaDatabase, $HubsTable, Hub>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3575,7 +3584,16 @@ class $$DownloadsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DownloadsTable, DownloadedTrack>(table),
+                  BaseReferences<
+                    _$ChordiaDatabase,
+                    $DownloadsTable,
+                    DownloadedTrack
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3841,7 +3859,16 @@ class $$DownloadTasksTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$DownloadTasksTable, DownloadTask>(table),
+                  BaseReferences<
+                    _$ChordiaDatabase,
+                    $DownloadTasksTable,
+                    DownloadTask
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4011,7 +4038,16 @@ class $$ScrobbleQueueTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ScrobbleQueueTable, QueuedScrobble>(table),
+                  BaseReferences<
+                    _$ChordiaDatabase,
+                    $ScrobbleQueueTable,
+                    QueuedScrobble
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4198,7 +4234,16 @@ class $$ResponseCacheTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ResponseCacheTable, CachedResponse>(table),
+                  BaseReferences<
+                    _$ChordiaDatabase,
+                    $ResponseCacheTable,
+                    CachedResponse
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4329,7 +4374,16 @@ class $$KeyValuesTableTableManager
             Value<int> rowid = const Value.absent(),
           }) => KeyValuesCompanion.insert(key: key, value: value, rowid: rowid),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$KeyValuesTable, KvEntry>(table),
+                  BaseReferences<_$ChordiaDatabase, $KeyValuesTable, KvEntry>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

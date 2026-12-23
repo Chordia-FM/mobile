@@ -4,10 +4,10 @@ import 'package:chordia_mobile/app/providers.dart'
 import 'package:chordia_mobile/features/catalog/widgets/entity_menu.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:chordia_mobile/i18n/translations_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What an entity's menu OFFERS, which is the one question this layer exists to answer.
 ///
