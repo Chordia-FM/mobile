@@ -213,7 +213,7 @@ class HubAutoBrowseSource implements AutoBrowseSource {
     if (client == null) return const [];
     try {
       final detail = await client.playlist(playlistId);
-      return _rows([
+      return await _rows([
         for (final t in detail.tracks.skip(offset).take(limit))
           _trackForBrowse(t),
       ]);
@@ -255,7 +255,7 @@ class HubAutoBrowseSource implements AutoBrowseSource {
     if (client == null) return const [];
     try {
       final tracks = await client.albumTracks(albumId);
-      return _rows([
+      return await _rows([
         for (final t in tracks.skip(offset).take(limit)) _trackForBrowse(t),
       ]);
     } on ApiException {
@@ -271,7 +271,7 @@ class HubAutoBrowseSource implements AutoBrowseSource {
     if (client == null) return const [];
     try {
       final tracks = await client.likedTracks();
-      return _rows([
+      return await _rows([
         for (final t in tracks.skip(offset).take(limit)) _trackForBrowse(t),
       ]);
     } on ApiException {
@@ -288,7 +288,7 @@ class HubAutoBrowseSource implements AutoBrowseSource {
     if (client == null) return const [];
     try {
       final detail = await client.dailyMix(mixId);
-      return _rows([
+      return await _rows([
         for (final t in detail.tracks.skip(offset).take(limit))
           _trackForBrowse(t),
       ]);
