@@ -58,7 +58,7 @@ flutter run --flavor prod -t app/lib/main_prod.dart --dart-define-from-file=env/
 
 Build an installable APK by swapping `run` for `build apk --release`. Every flavour argument is
 required every time — a `flutter run` with no `--dart-define-from-file` compiles fine and then has
-no Hub to talk to.
+no Hub to talk to. A release build needs Java 21 or newer: Android's lint crashes on 17.
 
 ## Gates
 
