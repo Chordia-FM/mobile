@@ -52,7 +52,7 @@ dev_dependencies:
   # Test-only: the DAO-backed screens are exercised against `NativeDatabase.memory()`, the same
   # in-memory database `chordia_db`'s own tests use. The app itself never opens one directly — it
   # goes through `package:chordia_db/open.dart`.
-  drift: ^2.34.0
+  drift: ^2.36.0
   flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_test:
