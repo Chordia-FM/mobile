@@ -341,6 +341,9 @@ jobs:
           # `package_info_plus` reads back on the device, or the in-app update check compares two
           # different numbers and either never prompts or prompts forever.
           echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          # The number Android compares, which refuses any update to a lower one. The per-ABI APKs
+          # up to v0.1.6 went as high as 2050, so every release has to stay above that.
+          echo "code=$((10000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
       - name: Restore the release keystore
         env:
@@ -373,7 +376,7 @@ jobs:
           -t lib/main_prod.dart
           --dart-define-from-file=../env/prod.json
           --build-name=${{ steps.version.outputs.number }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ steps.version.outputs.code }}
       - name: Collect it
         run: |
           set -euo pipefail
@@ -395,7 +398,7 @@ jobs:
           -t lib/main_prod.dart
           --dart-define-from-file=../env/prod.json
           --build-name=${{ steps.version.outputs.number }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ steps.version.outputs.code }}
       - name: Collect them, and checksum the lot
         run: |
           set -euo pipefail
@@ -407,6 +410,21 @@ jobs:
           # downloaded the files into.
           cd release && sha256sum chordia-*.apk > SHA256SUMS
           cat SHA256SUMS
+
+      # The update prompt offers the universal APK to everybody, also to somebody who installed a
+      # per-ABI one. Up to v0.1.6 that one had a lower code, and Android turned the update away with
+      # nothing but "App not installed".
+      - name: Every APK has the same version code
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          for apk in release/chordia-*.apk; do
+            code=$("$aapt2" dump badging "$apk" | sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p")
+            echo "$apk $code"
+            [ "$code" = "$CODE" ] || { echo "::error::$apk has version code '$code' instead of $CODE"; exit 1; }
+          done
 
       - name: Publish the GitHub release
         env:
