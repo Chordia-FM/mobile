@@ -107,6 +107,9 @@ of `/releases/latest`.
 Nothing in the repository needs its version bumped first — `pubspec.yaml`'s `version:` is the
 development default, and the release build overrides both the name and the build number.
 
+All APKs of a release have the same version code, and each release a higher one than the last. That
+is what lets Android replace a per-ABI build with the universal one the app offers as its update.
+
 ## Updates in the app
 
 There is no Play Store listing, so the app checks for itself. On launch, and at most once a day, it
