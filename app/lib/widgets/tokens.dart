@@ -152,11 +152,11 @@ abstract final class ChordiaType {
 ///
 /// It used to derive its own, and that was the bug: [line] was a *second* 16% accent mix on top of
 /// `outline`, which is `--border` and already carries one, so the phone drew a markedly brighter,
-/// more saturated hairline than the web (#4e124d against #36163a on the default accent). The panel
+/// more saturated hairline than the web (#4e124d against #371733 on the default accent). The panel
 /// gradients had the same shape of error, mixing into `--pane-raised` and `--background` instead of
 /// the island's own bases. Two derivations of one token set will always drift; there is now one.
 extension ChordiaSchemeTokens on ColorScheme {
-  /// `--border`: `color-mix(in srgb, var(--primary) 16%, oklch(0.22 0.02 280))`, which
+  /// `--border`: `color-mix(in srgb, var(--primary) 16%, oklch(0.22 0 0))`, which
   /// `buildChordiaTheme` puts on `outline`.
   ///
   /// A hairline that follows the chosen colour, which is what stops panel edges reading as grey
@@ -180,14 +180,14 @@ extension ChordiaSchemeTokens on ColorScheme {
   /// The bases are the rule's own literals rather than a nearby surface role: the island is not a
   /// tinted `--card`, it is its own two-stop pair, and substituting a role for them is what made
   /// the phone's panel bottom about half the lightness of the web's.
-  Color get panelTop => mixOklab(primary, 0.06, oklch(0.135, 0.008, 285));
-  Color get panelBottom => mixOklab(primary, 0.05, oklch(0.095, 0.007, 285));
+  Color get panelTop => mixOklab(primary, 0.06, oklch(0.135, 0, 0));
+  Color get panelBottom => mixOklab(primary, 0.05, oklch(0.095, 0, 0));
 
   /// `.island-shell-modal` (styles.css:661-665): one step lighter and more saturated than
   /// [panelTop]/[panelBottom], so a dialog separates from the page by being *elevated*, not by
   /// being a different material. Still opaque; see the backdrop-filter warning in that rule.
-  Color get modalTop => mixOklab(primary, 0.11, oklch(0.17, 0.013, 285));
-  Color get modalBottom => mixOklab(primary, 0.07, oklch(0.115, 0.009, 285));
+  Color get modalTop => mixOklab(primary, 0.11, oklch(0.17, 0, 0));
+  Color get modalBottom => mixOklab(primary, 0.07, oklch(0.115, 0, 0));
 
   /// A card's press fill. The web's cards are `hover:bg-accent/40`
   /// (AlbumGrid.tsx:63, ArtistGrid.tsx:52, rail.tsx `RAIL_CARD`).

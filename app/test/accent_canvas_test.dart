@@ -464,7 +464,7 @@ void main() {
       frame,
       bloom,
       restingAccent: resting.accent,
-      restingCool: resting.ambientCool,
+      restingCool: resting.ambientSecond,
     );
 
     test('at rest it is the tokens the theme already holds', () {
@@ -472,19 +472,19 @@ void main() {
         AccentFrame(accent: crimson, foreground: foregroundFor(crimson)),
       );
       expect(still.warm, crimson);
-      expect(still.cool, resting.ambientCool);
+      expect(still.cool, resting.ambientSecond);
     });
 
     test('a moving accent drags the cool companion with it', () {
-      // `--ambient-cool` is a `color-mix` off `--primary`, so the browser moves both in one frame.
+      // `--ambient-second` is a `color-mix` off `--primary`, so the browser moves both in one frame.
       // Holding the theme's copy through a cross-fade would light one side of the page from a
       // colour the app stopped wearing several seconds ago.
       final mid = light(
         AccentFrame(accent: blue, foreground: foregroundFor(blue)),
       );
       expect(mid.warm, blue);
-      expect(mid.cool, ambientCoolFor(blue));
-      expect(mid.cool, isNot(resting.ambientCool));
+      expect(mid.cool, ambientSecondFor(blue));
+      expect(mid.cool, isNot(resting.ambientSecond));
     });
 
     test(
@@ -498,7 +498,7 @@ void main() {
           ),
         );
         // The blend on the warm side, because `--primary` has to stay one colour; the palette's far
-        // stop on the cool side, which is the whole of `--ambient-cool: var(--accent-b, …)`.
+        // stop on the cool side, which is the whole of `--ambient-second: var(--accent-b, …)`.
         expect(palette.warm, blendStops([crimson, blue]));
         expect(palette.cool, blue);
       },
@@ -510,7 +510,7 @@ void main() {
         AccentBloom.social,
       );
       expect(social.warm, social.cool);
-      expect(social.warm, ambientCoolFor(blue));
+      expect(social.warm, ambientSecondFor(blue));
     });
   });
 

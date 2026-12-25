@@ -19,38 +19,38 @@ import 'oklab.dart';
 ///   - **The mix percentages are small (3-8%) and rise with lightness**, so raised surfaces read
 ///     as slightly more tinted rather than merely lighter.
 ///   - **Lightness is unchanged from the fixed values these replaced.** The surface hierarchy must
-///     not move when the tint does. A new surface derives the same way; a hard-coded hue-280 value
-///     looks wrong on six of the eleven presets.
+///     not move when the tint does.
+///   - **The bases are greys**, so whatever colour a surface has is the accent's. They used to be
+///     "near-neutral" with a hue of 280 to 285, and at these percentages that is as much colour as
+///     the accent adds: with amber the panes stayed blue. `accent_test.dart` fails on a surface
+///     that has a hue of its own.
 ///
-/// The bases are near-neutral (chroma ≤ 0.009 for the shadcn tokens) precisely so the accent
-/// supplies the temperature. They used to be pinned to a blue-violet, which fought the warm half
-/// of the palette.
 /// It is a [ThemeExtension], so every widget reaches the full token set through
 /// `Theme.of(context).extension<ChordiaSurfaces>()` — or `context.surfaces` — rather than through
 /// the handful of roles `ColorScheme` happens to have names for. `--pane-raised`,
-/// `--surface-strong`, `--line` and `--ambient-cool` have no Material equivalent, and a widget
+/// `--surface-strong`, `--line` and `--ambient-second` have no Material equivalent, and a widget
 /// that hard-codes one of them is the bug this whole file exists to fix.
-/// `--ambient-cool`: a companion hue for the page's ambient wash.
+/// `--ambient-second`: the second light in the page's ambient wash.
 ///
-/// Still accent-derived, so the canvas re-tints with the account's colour, but pulled toward
-/// `--neon-blue` so the page reads as lit from two sides rather than washed in one colour.
+/// The accent again, paler, so the page reads as lit from two sides rather than washed in one
+/// colour. It used to be mixed with a fixed blue, which was a blue light on every accent.
 ///
 /// A free function as well as a token because the two callers want it at different moments. The
 /// token is the RESTING derivation, baked into the theme; `accent_canvas.dart` re-derives it per
 /// frame while a mode is actually moving the accent, which is what the browser gets for nothing —
-/// `--ambient-cool` is a `color-mix` off `--primary`, so repainting `--primary` moves the wash
+/// `--ambient-second` is a `color-mix` off `--primary`, so repainting `--primary` moves the wash
 /// within the same frame.
-Color ambientCoolFor(Color accent) =>
-    mixOklab(accent, 0.45, oklch(0.79, 0.10, 210));
+Color ambientSecondFor(Color accent) =>
+    mixOklab(accent, 0.65, oklch(0.88, 0, 0));
 
 /// `--accent`, the lightest of the shadcn surfaces, for one accent.
 ///
-/// A free function for the same reason [ambientCoolFor] is one, and with the same second caller:
+/// A free function for the same reason [ambientSecondFor] is one, and with the same second caller:
 /// `--accent` is a `color-mix` off `--primary`, so a browser recomputes it in the frame the accent
 /// moves in. `accent_fill.dart` needs that per-frame value for the far end of `.accent-art`, where
 /// the stylesheet writes `var(--accent-b, var(--accent))`.
 Color paneElevatedFor(Color accent) =>
-    mixOklab(accent, 0.08, oklch(0.145, 0.009, 285));
+    mixOklab(accent, 0.08, oklch(0.145, 0, 0));
 
 @immutable
 class ChordiaSurfaces extends ThemeExtension<ChordiaSurfaces> {
@@ -71,47 +71,47 @@ class ChordiaSurfaces extends ThemeExtension<ChordiaSurfaces> {
     required this.sidebar,
     required this.surfaceStrong,
     required this.line,
-    required this.ambientCool,
+    required this.ambientSecond,
   });
 
   /// Derive the whole set from one accent.
   ///
   /// [gradientEnd] is the palette's far stop in Gradient mode, which the web substitutes into
-  /// `--ambient-cool` so the page's bloom is lit by two of the user's own colours rather than by
-  /// one of them and a fixed blue.
+  /// `--ambient-second` so the page's bloom is lit by two of the user's own colours rather than by
+  /// one of them and its paler self.
   factory ChordiaSurfaces.of(Color accent, {Color? gradientEnd}) {
     return ChordiaSurfaces._(
       accent: accent,
       accentForeground: foregroundFor(accent),
       // `--pane` / `--pane-raised`: the shell panes. Opaque on purpose — they used to be
       // translucent cards, which is why the old dot-grid was visible through every panel.
-      pane: mixOklab(accent, 0.04, oklch(0.075, 0.018, 282)),
-      paneRaised: mixOklab(accent, 0.05, oklch(0.105, 0.024, 282)),
+      pane: mixOklab(accent, 0.04, oklch(0.075, 0, 0)),
+      paneRaised: mixOklab(accent, 0.05, oklch(0.105, 0, 0)),
       // `--accent`, the lightest of the shadcn surfaces: a control resting on a raised pane.
       paneElevated: paneElevatedFor(accent),
-      background: mixOklab(accent, 0.03, oklch(0.048, 0.006, 285)),
-      card: mixOklab(accent, 0.05, oklch(0.115, 0.008, 285)),
-      popover: mixOklab(accent, 0.04, oklch(0.088, 0.007, 285)),
-      secondary: mixOklab(accent, 0.06, oklch(0.125, 0.008, 285)),
-      muted: mixOklab(accent, 0.06, oklch(0.125, 0.008, 285)),
+      background: mixOklab(accent, 0.03, oklch(0.048, 0, 0)),
+      card: mixOklab(accent, 0.05, oklch(0.115, 0, 0)),
+      popover: mixOklab(accent, 0.04, oklch(0.088, 0, 0)),
+      secondary: mixOklab(accent, 0.06, oklch(0.125, 0, 0)),
+      muted: mixOklab(accent, 0.06, oklch(0.125, 0, 0)),
       // `in srgb`, not oklab, exactly as the stylesheet writes it.
-      border: mixSrgb(accent, 0.16, oklch(0.22, 0.02, 280)),
+      border: mixSrgb(accent, 0.16, oklch(0.22, 0, 0)),
       // `--input` is the field BORDER and `--input-fill` its interior. They used to be one value,
       // which drew an edge almost identical to the surface behind it and made every field read as
       // a floating label with no box.
-      input: mixOklab(accent, 0.16, oklch(0.30, 0.02, 282)),
-      inputFill: mixOklab(accent, 0.04, oklch(0.098, 0.007, 285)),
-      sidebar: mixOklab(accent, 0.04, oklch(0.078, 0.007, 285)),
+      input: mixOklab(accent, 0.16, oklch(0.30, 0, 0)),
+      inputFill: mixOklab(accent, 0.04, oklch(0.098, 0, 0)),
+      sidebar: mixOklab(accent, 0.04, oklch(0.078, 0, 0)),
       // Fixed chrome that content passes UNDER: the player bar, the tab bar, sheets. FULLY
       // OPAQUE, deliberately — at 94% a bright cover sliding beneath reads as dirty rather than
       // translucent, and there is no backdrop blur to soften it (that cost a whole session to
       // remove).
-      surfaceStrong: mixOklab(accent, 0.04, const Color(0xFF0A0A0D)),
+      surfaceStrong: mixOklab(accent, 0.04, oklch(0.146, 0, 0)),
       // `color-mix(in srgb, var(--primary) 18%, transparent)`. Written out rather than run through
       // `mixSrgb`, because CSS mixes with `transparent` in PREMULTIPLIED alpha: the result is the
       // accent at 18% opacity, not the accent darkened toward black.
       line: accent.withValues(alpha: 0.18),
-      ambientCool: gradientEnd ?? ambientCoolFor(accent),
+      ambientSecond: gradientEnd ?? ambientSecondFor(accent),
     );
   }
 
@@ -141,13 +141,13 @@ class ChordiaSurfaces extends ThemeExtension<ChordiaSurfaces> {
   /// The accent-tinted hairline, `--line`. Translucent, so it works over any of the panes.
   final Color line;
 
-  /// `--ambient-cool`, the second light source in the page's bloom.
-  final Color ambientCool;
+  /// `--ambient-second`, the second light source in the page's bloom.
+  final Color ambientSecond;
 
   /// Every token is a pure function of the accent, so "changing one" means deriving the set again.
   @override
-  ChordiaSurfaces copyWith({Color? accent, Color? ambientCool}) =>
-      ChordiaSurfaces.of(accent ?? this.accent, gradientEnd: ambientCool);
+  ChordiaSurfaces copyWith({Color? accent, Color? ambientSecond}) =>
+      ChordiaSurfaces.of(accent ?? this.accent, gradientEnd: ambientSecond);
 
   /// Interpolating the accent and re-deriving, rather than interpolating forty tokens
   /// independently: the set has to stay internally consistent at every point of the animation.
@@ -161,10 +161,10 @@ class ChordiaSurfaces extends ThemeExtension<ChordiaSurfaces> {
   bool operator ==(Object other) =>
       other is ChordiaSurfaces &&
       other.accent == accent &&
-      other.ambientCool == ambientCool;
+      other.ambientSecond == ambientSecond;
 
   @override
-  int get hashCode => Object.hash(accent, ambientCool);
+  int get hashCode => Object.hash(accent, ambientSecond);
 }
 
 /// `Theme.of(context).extension<ChordiaSurfaces>()`, without the ceremony.

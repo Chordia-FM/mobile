@@ -8,7 +8,9 @@ import 'package:chordia_mobile/data/accent/accent_palette.dart';
 import 'package:chordia_mobile/data/accent/accent_providers.dart';
 import 'package:chordia_mobile/data/accent/oklab.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chordia_mobile/widgets/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ColorScheme;
 
 /// A hand-driven replacement for `Timer`.
 ///
@@ -397,18 +399,53 @@ void main() {
       expect(warm.surfaceStrong, isNot(cool.surfaceStrong));
     });
 
-    test('a surface leans toward its accent rather than to a fixed violet', () {
-      // The bug this whole task is about: the panes used to be pinned to hue 280, so an amber
-      // accent sat on a cool violet card. The base still supplies most of a 4% mix, so the claim
-      // is relative — the same surface must be redder under a warm accent and bluer under a cool
-      // one.
+    test('a surface leans toward its accent', () {
       final warm = ChordiaSurfaces.of(amber);
       final cool = ChordiaSurfaces.of(blue);
-      expect(warm.pane.r, greaterThan(cool.pane.r));
-      expect(cool.pane.b, greaterThan(warm.pane.b));
-      // At the lightest surface, where the mix is 8%, it is absolute.
-      expect(warm.paneElevated.r, greaterThan(warm.paneElevated.b));
-      expect(cool.paneElevated.b, greaterThan(cool.paneElevated.r));
+      for (final (w, c) in [
+        (warm.pane, cool.pane),
+        (warm.card, cool.card),
+        (warm.paneElevated, cool.paneElevated),
+        (warm.surfaceStrong, cool.surfaceStrong),
+      ]) {
+        expect(w.r, greaterThan(w.b));
+        expect(c.b, greaterThan(c.r));
+      }
+    });
+
+    test('a surface has no colour of its own', () {
+      // The bases used to carry a hue of 280 to 285. That is as much colour as a 4% mix adds, so
+      // the panes stayed blue on every accent. With the colour taken out of the accent, whatever
+      // is left is the base's.
+      const grey = Color(0xFF999999);
+      final s = ChordiaSurfaces.of(grey);
+      final scheme = const ColorScheme.dark().copyWith(primary: grey);
+      final surfaces = {
+        'pane': s.pane,
+        'paneRaised': s.paneRaised,
+        'paneElevated': s.paneElevated,
+        'background': s.background,
+        'card': s.card,
+        'popover': s.popover,
+        'secondary': s.secondary,
+        'muted': s.muted,
+        'border': s.border,
+        'input': s.input,
+        'inputFill': s.inputFill,
+        'sidebar': s.sidebar,
+        'surfaceStrong': s.surfaceStrong,
+        'line': s.line,
+        'ambientSecond': s.ambientSecond,
+        'panelTop': scheme.panelTop,
+        'panelBottom': scheme.panelBottom,
+        'modalTop': scheme.modalTop,
+        'modalBottom': scheme.modalBottom,
+        'foreground': ChordiaColors.foreground,
+        'mutedForeground': ChordiaColors.mutedForeground,
+      };
+      for (final MapEntry(key: name, value: c) in surfaces.entries) {
+        expect((c.r, c.g), (c.g, c.b), reason: name);
+      }
     });
 
     test('lightness is unchanged by the tint, so the hierarchy holds', () {
