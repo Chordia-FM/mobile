@@ -108,17 +108,17 @@ Nothing in the repository needs its version bumped first — `pubspec.yaml`'s `v
 development default, and the release build overrides both the name and the build number.
 
 All APKs of a release have the same version code, and each release a higher one than the last. That
-is what lets Android replace a per-ABI build with the universal one the app offers as its update.
+is what lets Android replace any of them with any other, whichever one the app offers as its update.
 
 ## Updates in the app
 
 There is no Play Store listing, so the app checks for itself. On launch, and at most once a day, it
 asks its Hub for `GET /v1/mobile/latest` — which republishes this repo's GitHub release, because
 GitHub serves release assets with no CORS headers and the filenames carry the version. If the
-release is newer than the running build, a sheet offers the release notes and the universal APK,
-which downloads in the browser; Android then asks the user to confirm the install. The app does not
-install it itself: that needs `REQUEST_INSTALL_PACKAGES`, which is a permission prompt nobody wants
-to meet on first run.
+release is newer than the running build, a sheet offers the release notes and the APK built for that
+phone, or the universal one where there is none. It downloads in the browser; Android then asks the
+user to confirm the install. The app does not install it itself: that needs
+`REQUEST_INSTALL_PACKAGES`, which is a permission prompt nobody wants to meet on first run.
 
 A version that has been dismissed stays dismissed until a newer one exists. The comparison is
 semantic-version precedence, so `0.2.0` is an update for somebody on `0.2.0-dev` and build metadata

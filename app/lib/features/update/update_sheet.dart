@@ -66,7 +66,7 @@ class UpdateSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final open = ref.watch(openExternalUrlProvider);
     final controller = ref.read(updateProvider.notifier);
-    final download = release.download;
+    final download = release.downloadFor(ref.watch(deviceAbiProvider));
     final running = ref.watch(appVersionProvider).value;
 
     // The elevated panel material, not a pane fill with a Material elevation under it: the web
