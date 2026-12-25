@@ -3274,6 +3274,12 @@ abstract final class SettingsKeys {
   static const layoutPlayerBarAllHidden = 'settings:layout.playerBar.allHidden';
   static const layoutPlayerBarHelp = 'settings:layout.playerBar.help';
   static const layoutPlayerBarTitle = 'settings:layout.playerBar.title';
+  static const layoutPlayerBarVisualizer =
+      'settings:layout.playerBar.visualizer';
+  static const layoutPlayerBarVisualizerHint =
+      'settings:layout.playerBar.visualizerHint';
+  static const layoutPlayerBarVisualizerOff =
+      'settings:layout.playerBar.visualizerOff';
   static const layoutPlayerBarWiderScreens =
       'settings:layout.playerBar.widerScreens';
   static const layoutReset = 'settings:layout.reset';
