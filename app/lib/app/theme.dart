@@ -28,26 +28,26 @@ abstract final class ChordiaColors {
   static const accent = Color(0xFFCD00AE);
 
   /// `--pane`: the app background, a near-black tinted toward the accent.
-  static const pane = Color(0xFF040208);
+  static const pane = Color(0xFF030203);
 
   /// `--pane-raised`: cards, sheets, the player bar.
-  static const paneRaised = Color(0xFF090411);
+  static const paneRaised = Color(0xFF0B0609);
 
   /// One step brighter again, for controls resting on a raised pane.
-  static const paneElevated = Color(0xFF170E18);
+  static const paneElevated = Color(0xFF170E15);
 
   /// `--accent-foreground`: primary text. Not accent-derived on the web either — it is
-  /// `oklch(0.95 0.015 285)` in `:root`, outside the `.accent-scope` block.
-  static const foreground = Color(0xFFEDEDF8);
+  /// `oklch(0.95 0 0)` in `:root`, outside the `.accent-scope` block.
+  static const foreground = Color(0xFFEEEEEE);
 
   /// `--muted-foreground`. Also fixed on the web, and kept at the phone's slightly brighter value:
-  /// the web's `oklch(0.56 0.03 285)` measures 4.2:1 on a desk monitor and is the first thing to
+  /// the web's `oklch(0.56 0 0)` measures 4.2:1 on a desk monitor and is the first thing to
   /// disappear on a phone outdoors.
-  static const mutedForeground = Color(0xFF9B97AE);
+  static const mutedForeground = Color(0xFF9A9A9A);
 
   /// The BASE of `--border`, before the accent is mixed into it. Kept only for reference — the
   /// hairline the app actually draws is [ChordiaSurfaces.border], which carries the tint.
-  static const line = Color(0xFF241E33);
+  static const line = Color(0xFF222222);
 
   /// `--destructive`. Fixed, and again kept at the phone's brighter value, because an error
   /// message is the worst place to save a little contrast.
@@ -148,7 +148,7 @@ ThemeData buildChordiaTheme([ChordiaSurfaces? surfaces]) {
     colorScheme: scheme,
     textTheme: _chordiaTextTheme,
     // Carried on the theme so any widget can reach the tokens Material has no role for —
-    // `paneRaised`, `surfaceStrong`, `line`, `ambientCool`.
+    // `paneRaised`, `surfaceStrong`, `line`, `ambientSecond`.
     extensions: [s],
     scaffoldBackgroundColor: s.pane,
     // No ripple, anywhere, unless a widget asks for one — see the note on `PressFill`. This was

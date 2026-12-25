@@ -1,14 +1,14 @@
 /// The page's ambient wash — a port of `.pane-canvas` (`frontend/src/styles.css:531-570`).
 ///
 /// Two radial gradients over an opaque `--pane`: one at 13% of the accent from the top-left, one at
-/// 7% of `--ambient-cool` from the top-right, and both move per section so that walking from the
+/// 7% of `--ambient-second` from the top-right, and both move per section so that walking from the
 /// library to your insights feels like moving somewhere rather than swapping the text. It is the
 /// largest accent-derived surface the product has, and the phone simply did not have it — every
 /// screen was the one flat near-black `scaffoldBackgroundColor`, which is most of what makes a dark
 /// palette read as a slab.
 ///
 /// It is also the only place a *palette* reaches the whole page: in Gradient mode the web
-/// substitutes the palette's far stop into `--ambient-cool` (`styles.css:120-131`), so the wash is
+/// substitutes the palette's far stop into `--ambient-second` (`styles.css:120-131`), so the wash is
 /// lit by two of the listener's own colours instead of by one of them and a fixed blue.
 ///
 /// ## Why the background is painted here rather than by the Scaffold
@@ -58,7 +58,7 @@ enum AccentBloom {
   /// `--bloom-x2`: the cool bloom's centre.
   final double x2;
 
-  /// Whether the first bloom is lit by `--ambient-cool` too (`--bloom-hue: var(--ambient-cool)`),
+  /// Whether the first bloom is lit by `--ambient-second` too (`--bloom-hue: var(--ambient-second)`),
   /// which is what makes the two social-facing sections read cooler than the rest of the app.
   final bool litByCool;
 }
@@ -164,7 +164,7 @@ class _AccentCanvasState extends State<AccentCanvas> {
         bloom: AccentBloomScope.of(context),
         pane: surfaces.pane,
         restingAccent: surfaces.accent,
-        restingCool: surfaces.ambientCool,
+        restingCool: surfaces.ambientSecond,
       ),
       // The page gets its own layer so a fade tick repaints the wash and nothing else. Without it
       // the tick dirties the enclosing layer and the whole page repaints seven times a second,
@@ -178,17 +178,17 @@ class _AccentCanvasState extends State<AccentCanvas> {
 
 /// The two light sources one frame gives a section.
 ///
-/// [restingAccent] is the accent the theme was built from and [restingCool] its `--ambient-cool`;
+/// [restingAccent] is the accent the theme was built from and [restingCool] its `--ambient-second`;
 /// both are what the browser would have in `:root` before the engine repainted `--primary` over the
 /// top. The rules are the stylesheet's:
 ///
 ///   - The warm bloom is `--bloom-hue`, which defaults to `--primary` — the live accent, and in
 ///     Gradient mode the palette's blend. The gradient itself belongs on the small solid surfaces;
 ///     smeared across a whole page it reads as a flat colour.
-///   - The cool bloom is `--ambient-cool`, which Gradient mode replaces with the palette's far stop
+///   - The cool bloom is `--ambient-second`, which Gradient mode replaces with the palette's far stop
 ///     (`--accent-b`). That single substitution is what puts a palette on the largest surface in the
 ///     app rather than on its buttons alone.
-///   - `--ambient-cool` is otherwise a `color-mix` off `--primary`, so a browser moves it in the
+///   - `--ambient-second` is otherwise a `color-mix` off `--primary`, so a browser moves it in the
 ///     same frame that the accent moves. Mobile's theme holds the resting derivation, so this takes
 ///     the token while the accent is at rest and re-derives only while a mode is moving it.
 ({Color warm, Color cool}) ambientBloom(
@@ -201,7 +201,7 @@ class _AccentCanvasState extends State<AccentCanvas> {
       frame.gradientEnd ??
       (frame.accent == restingAccent
           ? restingCool
-          : ambientCoolFor(frame.accent));
+          : ambientSecondFor(frame.accent));
   return (warm: bloom.litByCool ? cool : frame.accent, cool: cool);
 }
 
@@ -224,7 +224,7 @@ class _AmbientWash extends CustomPainter {
   /// The accent the theme — and therefore [restingCool] — was built from.
   final Color restingAccent;
 
-  /// `--ambient-cool` as the theme holds it.
+  /// `--ambient-second` as the theme holds it.
   final Color restingCool;
 
   /// `26rem` and `20rem` at the browser's default root size, which is what the stylesheet's radii

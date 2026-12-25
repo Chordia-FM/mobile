@@ -5,6 +5,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../app/providers.dart';
 import '../../i18n/keys.g.dart';
 import '../../i18n/translations_provider.dart';
+import '../update/update_section.dart';
 import 'account_screen.dart';
 import 'appearance_screen.dart';
 import 'connections_screen.dart';
@@ -86,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        const UpdateSection(),
         // The hub this account is on. Named rather than assumed: self-hosters run several, and
         // "sign out" means nothing until you know which server you are signed in to.
         if (hub != null) SettingsNote('${hub.name} · ${hub.url.host}'),
