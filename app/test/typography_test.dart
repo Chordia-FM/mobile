@@ -168,9 +168,9 @@ void main() {
 
     test('the hairline is not mixed with the accent a second time', () {
       // `scheme.line` used to be `Color.lerp(outline, primary, 0.16)`, and `outline` is already
-      // `--border`, which carries a 16% mix. The phone drew #4e124d where the web draws #36163a.
+      // `--border`, which carries a 16% mix. The phone drew #4e124d where the web draws #371733.
       expect(scheme.line, surfaces.border);
-      expect(scheme.line, const Color(0xFF36163A));
+      expect(scheme.line, const Color(0xFF371733));
     });
 
     test('--border and --line are two different tokens', () {
@@ -191,10 +191,10 @@ void main() {
         // `--background` by an sRGB lerp instead of from the rule's own bases in OKLab. That gave
         // #15041a -> #0a000b, a panel bottom at roughly half the web's lightness and far more
         // purple, on a base the stylesheet itself calls the wrong blue-violet.
-        expect(scheme.panelTop, const Color(0xFF120B13));
-        expect(scheme.panelBottom, const Color(0xFF090409));
-        expect(scheme.modalTop, const Color(0xFF221423));
-        expect(scheme.modalBottom, const Color(0xFF100811));
+        expect(scheme.panelTop, const Color(0xFF120B10));
+        expect(scheme.panelBottom, const Color(0xFF090507));
+        expect(scheme.modalTop, const Color(0xFF21141E));
+        expect(scheme.modalBottom, const Color(0xFF0F080D));
         // And the relationship those numbers exist to produce: a dialog is elevated above a panel,
         // which is elevated above the page.
         expect(

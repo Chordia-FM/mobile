@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 
+import 'package:chordia_api/chordia_api.dart';
 import 'package:chordia_db/chordia_db.dart';
 import 'package:chordia_mobile/app/providers.dart';
+import 'package:chordia_mobile/features/settings/settings_screen.dart';
 import 'package:chordia_mobile/features/update/semver.dart';
 import 'package:chordia_mobile/features/update/update_check.dart';
+import 'package:chordia_mobile/features/update/update_section.dart';
 import 'package:chordia_mobile/features/update/update_sheet.dart';
 import 'package:chordia_mobile/i18n/translations.dart';
 import 'package:drift/native.dart';
@@ -22,12 +27,37 @@ const _day = 24 * 60 * 60 * 1000;
 AppRelease release(String version) => AppRelease(
   version: version,
   notesUrl: 'https://example.invalid/releases/v$version',
-  download: const ReleaseDownload(
-    filename: 'chordia-universal.apk',
-    url: 'https://example.invalid/chordia-universal.apk',
-    sizeBytes: 41000000,
-  ),
+  downloads: const [
+    ReleaseDownload(
+      filename: 'chordia-universal.apk',
+      url: 'https://example.invalid/chordia-universal.apk',
+      sizeBytes: 41000000,
+    ),
+  ],
 );
+
+/// The feed's answer for a release as CI publishes it, in the Hub's order, with a file among the
+/// APKs that is none.
+const _fullFeed = '''
+{
+  "version": "1.1.0",
+  "notes_url": "https://example.invalid/notes",
+  "published_at": 1787039385000,
+  "checksums_url": "https://example.invalid/SHA256SUMS",
+  "downloads": [
+    {"platform": "android_apk", "filename": "chordia-1.1.0-universal-mapping.txt",
+     "url": "https://example.invalid/mapping.txt", "size_bytes": 900},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-universal.apk",
+     "url": "https://example.invalid/universal.apk", "size_bytes": 76000000},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-arm64-v8a.apk",
+     "url": "https://example.invalid/arm64.apk", "size_bytes": 27000000},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-armeabi-v7a.apk",
+     "url": "https://example.invalid/arm32.apk", "size_bytes": 25000000}
+  ]
+}
+''';
+
+AppRelease fullRelease() => AppRelease.fromJson(jsonDecode(_fullFeed))!;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -118,7 +148,10 @@ void main() {
           .check();
 
       expect(found?.version, '1.1.0');
-      expect(found?.download?.url, endsWith('chordia-universal.apk'));
+      expect(
+        found?.downloadFor(Abi.androidArm64)?.url,
+        endsWith('chordia-universal.apk'),
+      );
       // Cached, so the next launch knows about it without spending another GitHub request.
       expect(store.values[UpdateChecker.latestKey], isNotNull);
       expect(store.values[UpdateChecker.checkedAtKey], isNotNull);
@@ -182,8 +215,8 @@ void main() {
         expect((await build().check())?.version, '1.1.0');
         expect(reads, 2);
 
-        // `force` is what a "check now" control calls, and it ignores the interval.
-        await build().check(force: true);
+        // The button in settings does not wait for tomorrow.
+        expect((await build().checkNow())?.version, '1.1.0');
         expect(reads, 3);
       },
     );
@@ -226,27 +259,52 @@ void main() {
   });
 
   group('the release the Hub sends', () {
-    test('the first APK is the one offered, and other assets are skipped', () {
-      final parsed = AppRelease.fromJson(
-        jsonDecode('''
-        {
-          "version": "0.2.0",
-          "notes_url": "https://example.invalid/notes",
-          "published_at": 1787039385000,
-          "checksums_url": "https://example.invalid/SHA256SUMS",
-          "downloads": [
-            {"platform": "android_apk", "filename": "chordia-0.2.0-universal.apk",
-             "url": "https://example.invalid/u.apk", "size_bytes": 41000000},
-            {"platform": "android_apk", "filename": "chordia-0.2.0-arm64-v8a.apk",
-             "url": "https://example.invalid/a.apk", "size_bytes": 23000000}
-          ]
-        }
-        '''),
+    test('its APKs are read in order, and other assets are skipped', () {
+      final parsed = fullRelease();
+      expect(parsed.version, '1.1.0');
+      expect(
+        [for (final d in parsed.downloads) (d.filename, d.sizeBytes)],
+        [
+          ('chordia-1.1.0-universal.apk', 76000000),
+          ('chordia-1.1.0-arm64-v8a.apk', 27000000),
+          ('chordia-1.1.0-armeabi-v7a.apk', 25000000),
+        ],
       );
+    });
 
-      expect(parsed?.version, '0.2.0');
-      expect(parsed?.download?.url, 'https://example.invalid/u.apk');
-      expect(parsed?.download?.sizeBytes, 41000000);
+    test('each phone is offered the APK built for it', () {
+      String? offered(Abi abi) => fullRelease().downloadFor(abi)?.url;
+      expect(offered(Abi.androidArm64), 'https://example.invalid/arm64.apk');
+      expect(offered(Abi.androidArm), 'https://example.invalid/arm32.apk');
+      // No build of its own, as on an emulator: the universal one carries this code too.
+      expect(offered(Abi.androidX64), 'https://example.invalid/universal.apk');
+    });
+
+    test('without a build for the phone, it is offered the universal one', () {
+      // Also what a cached answer from before the app kept every APK looks like.
+      expect(
+        release('1.1.0').downloadFor(Abi.androidArm64)?.filename,
+        'chordia-universal.apk',
+      );
+      expect(_emptyFeed.downloadFor(Abi.androidArm64), isNull);
+    });
+
+    test('the cached answer still knows every APK', () async {
+      final store = _Store();
+      UpdateChecker checker() =>
+          store.checker(current: '1.0.0', feed: fullRelease());
+      await checker().check();
+      expect(await checker().isDue(), isFalse);
+
+      final cached = await checker().check();
+      expect(
+        cached?.downloadFor(Abi.androidArm64)?.url,
+        'https://example.invalid/arm64.apk',
+      );
+      expect(
+        cached?.downloadFor(Abi.androidX64)?.url,
+        'https://example.invalid/universal.apk',
+      );
     });
 
     test('a platform value this build has never heard of is not an error', () {
@@ -264,7 +322,10 @@ void main() {
         }
         '''),
       );
-      expect(parsed?.download?.url, 'https://example.invalid/x.apk');
+      expect(
+        parsed?.downloadFor(Abi.androidArm64)?.url,
+        'https://example.invalid/x.apk',
+      );
     });
 
     test('an empty feed is nothing to say, not something to prompt', () async {
@@ -278,6 +339,259 @@ void main() {
         ),
       );
       expect(await checker.check(), isNull);
+    });
+
+    test(
+      'an empty feed neither replaces the last answer nor counts as a read',
+      () async {
+        final store = _Store();
+        expect(
+          (await store
+                  .checker(current: '1.0.0', feed: release('1.1.0'))
+                  .check())
+              ?.version,
+          '1.1.0',
+        );
+        store.clock += _day;
+        final stamp = store.values[UpdateChecker.checkedAtKey];
+
+        final checker = store.checker(current: '1.0.0', feed: _emptyFeed);
+        // The release known since yesterday is still there to be offered…
+        expect((await checker.check())?.version, '1.1.0');
+        // …and the feed is asked again at the next launch, not tomorrow.
+        expect(store.values[UpdateChecker.checkedAtKey], stamp);
+        expect(await checker.isDue(), isTrue);
+      },
+    );
+  });
+
+  group('asking on purpose', () {
+    test('a declined version is offered again', () async {
+      final store = _Store();
+      final checker = store.checker(current: '1.0.0', feed: release('1.1.0'));
+      await checker.dismiss('1.1.0');
+
+      // By itself the app stays quiet about it, for good.
+      expect(await checker.check(), isNull);
+      // Pressing the button is asking to hear about it.
+      expect((await checker.checkNow())?.version, '1.1.0');
+      // And having asked once is not asking to be told every day again.
+      expect(await checker.check(), isNull);
+    });
+
+    test('the newest version has nothing to offer', () async {
+      for (final version in ['0.9.0', '1.0.0']) {
+        final checker = _Store().checker(
+          current: '1.0.0',
+          feed: release(version),
+        );
+        expect(await checker.checkNow(), isNull, reason: version);
+      }
+    });
+
+    test(
+      'a feed that cannot be read is an error, not "nothing newer"',
+      () async {
+        final store = _Store();
+        final offline = UpdateChecker(
+          currentVersion: '1.0.0',
+          fetch: () async => throw const SocketExceptionStandIn(),
+          read: store.read,
+          write: store.write,
+          now: () => store.clock,
+        );
+        await expectLater(
+          offline.checkNow(),
+          throwsA(isA<SocketExceptionStandIn>()),
+        );
+        // What the Hub serves while GitHub is out of its reach.
+        await expectLater(
+          store.checker(current: '1.0.0', feed: _emptyFeed).checkNow(),
+          throwsA(isA<NoReleaseException>()),
+        );
+        expect(store.values, isEmpty);
+      },
+    );
+  });
+
+  group('the button in settings', () {
+    testWidgets('it is on the settings screen', (tester) async {
+      final database = ChordiaDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            translationsProvider.overrideWithValue(translations),
+            databaseProvider.overrideWithValue(database),
+            activeHubProvider.overrideWithValue(null),
+            appVersionProvider.overrideWith((ref) async => '1.0.0'),
+            releaseFeedProvider.overrideWithValue(null),
+          ],
+          child: const MaterialApp(home: SettingsScreen()),
+        ),
+      );
+      await tester.pump();
+      await tester.scrollUntilVisible(find.text('Check now'), 100);
+      expect(find.text('Version 1.0.0.'), findsOneWidget);
+    });
+
+    testWidgets('it brings back a version that was declined', (tester) async {
+      final app = await _App.pump(tester, feed: () async => release('1.1.0'));
+      await tester.tap(find.text('Not now'));
+      await app.settle();
+      expect(find.text('Chordia 1.1.0 is out'), findsNothing);
+      expect(find.text('Version 1.0.0.'), findsOneWidget);
+
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      // The prompt with its Download button, and the row saying what was found.
+      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('Chordia 1.1.0 is out'), findsNWidgets(2));
+    });
+
+    testWidgets('it brings back a prompt that was swiped away', (tester) async {
+      final app = await _App.pump(tester, feed: () async => release('1.1.0'));
+      await tester.drag(find.byType(UpdateSheet), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(find.byType(UpdateSheet), findsNothing);
+
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(find.byType(UpdateSheet), findsOneWidget);
+    });
+
+    testWidgets('it says so when this is the latest version', (tester) async {
+      final app = await _App.pump(tester, feed: () async => release('1.0.0'));
+      expect(find.text("You're on the latest version."), findsNothing);
+
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(find.text("You're on the latest version."), findsOneWidget);
+      expect(find.byType(UpdateSheet), findsNothing);
+    });
+
+    testWidgets('it cannot be pressed twice while it is asking', (
+      tester,
+    ) async {
+      var reads = 0;
+      var answer = Completer<AppRelease?>()..complete(release('1.0.0'));
+      final app = await _App.pump(
+        tester,
+        feed: () {
+          reads++;
+          return answer.future;
+        },
+      );
+      expect(reads, 1);
+
+      answer = Completer();
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(find.text('Checking…'), findsOneWidget);
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(reads, 2);
+
+      answer.complete(release('1.0.0'));
+      await app.settle();
+      expect(find.text('Checking…'), findsNothing);
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(reads, 3);
+    });
+
+    testWidgets('it says why when it could not ask', (tester) async {
+      Object failure = const ApiException(
+        status: 0,
+        title: 'Could not reach the server.',
+        method: 'GET',
+        path: '/v1/mobile/latest',
+      );
+      final app = await _App.pump(tester, feed: () async => throw failure);
+      // Nobody asked yet, so nobody is told.
+      expect(find.textContaining("Couldn't"), findsNothing);
+
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(
+        find.text(
+          "Couldn't check for updates. Couldn't reach the server. Check your connection and "
+          'try again.',
+        ),
+        findsOneWidget,
+      );
+
+      failure = const NoReleaseException();
+      await tester.tap(find.text('Check now'));
+      await app.settle();
+      expect(
+        find.text(
+          "Couldn't check for updates. The server is unavailable right now. Try again in a "
+          'moment.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("You're on the latest version."), findsNothing);
+    });
+  });
+
+  group('coming back to an app that was never really closed', () {
+    testWidgets('a day later it looks again, and not before', (tester) async {
+      var reads = 0;
+      var latest = '1.0.0';
+      final app = await _App.pump(
+        tester,
+        feed: () async {
+          reads++;
+          return release(latest);
+        },
+      );
+      expect(reads, 1);
+      latest = '1.1.0';
+
+      await app.leaveAndReturn();
+      expect(reads, 1);
+      expect(find.byType(UpdateSheet), findsNothing);
+
+      await app.aDayPasses();
+      await app.leaveAndReturn();
+      expect(reads, 2);
+      expect(find.byType(UpdateSheet), findsOneWidget);
+    });
+
+    testWidgets('coming back from the download does not ask again', (
+      tester,
+    ) async {
+      final app = await _App.pump(tester, feed: () async => release('1.1.0'));
+      // The browser opens over the app, which is a trip off screen and back.
+      await tester.tap(find.text('Download'));
+      await app.leaveAndReturn();
+      expect(find.byType(UpdateSheet), findsNothing);
+      expect(app.opened.single.toString(), endsWith('chordia-universal.apk'));
+    });
+
+    testWidgets('offline, it does not bring back what was swiped away', (
+      tester,
+    ) async {
+      var offline = false;
+      final app = await _App.pump(
+        tester,
+        feed: () async =>
+            offline ? throw const SocketExceptionStandIn() : release('1.1.0'),
+      );
+      await tester.drag(find.byType(UpdateSheet), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(find.byType(UpdateSheet), findsNothing);
+
+      offline = true;
+      await app.aDayPasses();
+      await app.leaveAndReturn();
+      expect(find.byType(UpdateSheet), findsNothing);
+
+      // Back online the same day: now there is an answer to show.
+      offline = false;
+      await app.leaveAndReturn();
+      expect(find.byType(UpdateSheet), findsOneWidget);
     });
   });
 
@@ -331,6 +645,25 @@ void main() {
       expect(await database.kvDao.read(UpdateChecker.dismissedKey), '1.1.0');
     });
 
+    testWidgets('it names and downloads the file that fits the phone', (
+      tester,
+    ) async {
+      final app = await _App.pump(
+        tester,
+        feed: () async => fullRelease(),
+        abi: Abi.androidArm64,
+      );
+      expect(
+        find.textContaining('chordia-1.1.0-arm64-v8a.apk'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('25.7 MB'), findsOneWidget);
+
+      await tester.tap(find.text('Download'));
+      await app.settle();
+      expect(app.opened.single.toString(), 'https://example.invalid/arm64.apk');
+    });
+
     testWidgets('nothing is drawn when the running build is current', (
       tester,
     ) async {
@@ -358,6 +691,81 @@ void main() {
       expect(find.textContaining('is out'), findsNothing);
     });
   });
+}
+
+/// What the Hub serves while GitHub is out of its reach.
+const _emptyFeed = AppRelease(version: '', notesUrl: 'https://example.invalid');
+
+/// Version 1.0.0 of the app, with nothing on screen but the settings section and the prompt.
+class _App {
+  _App(this._tester, this._database, this.opened);
+
+  final WidgetTester _tester;
+  final ChordiaDatabase _database;
+
+  /// What went to the browser.
+  final List<Uri> opened;
+
+  static Future<_App> pump(
+    WidgetTester tester, {
+    required ReleaseFeed feed,
+    Abi? abi,
+  }) async {
+    final database = ChordiaDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWithValue(translations),
+          databaseProvider.overrideWithValue(database),
+          appVersionProvider.overrideWith((ref) async => '1.0.0'),
+          releaseFeedProvider.overrideWithValue(feed),
+          if (abi != null) deviceAbiProvider.overrideWithValue(abi),
+          openExternalUrlProvider.overrideWithValue((url) async {
+            opened.add(url);
+          }),
+        ],
+        child: const MaterialApp(
+          home: UpdateGate(
+            child: Scaffold(body: Column(children: [UpdateSection()])),
+          ),
+        ),
+      ),
+    );
+    final app = _App(tester, database, opened);
+    await app.settle();
+    return app;
+  }
+
+  /// Fixed frames, for the reason the prompt's own tests give.
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await _tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  /// Makes the last read of the feed a day old.
+  Future<void> aDayPasses() async {
+    const key = UpdateChecker.checkedAtKey;
+    final at = int.parse((await _database.kvDao.read(key))!);
+    await _database.kvDao.write(key, '${at - _day}');
+  }
+
+  /// Off screen and back, in the steps Android takes.
+  Future<void> leaveAndReturn() async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      _tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await settle();
+  }
 }
 
 /// The key-value store the checker persists through, in memory.

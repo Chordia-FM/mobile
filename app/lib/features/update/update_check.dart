@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 
 import 'package:chordia_api/chordia_api.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,13 +37,13 @@ class ReleaseDownload {
 /// a year. The generated model rejects a `platform` value it does not know, so the day the release
 /// feed grows a variant, every old install would start throwing here — in the exact code path whose
 /// job is to tell those installs there is something newer. This reads the three fields the prompt
-/// draws and ignores everything else, including `platform`: the Hub already orders the APKs so the
-/// universal build, the one that installs on any device, comes first.
+/// draws and ignores everything else, including `platform`: which phone an APK is for is in its
+/// filename.
 class AppRelease {
   const AppRelease({
     required this.version,
     required this.notesUrl,
-    this.download,
+    this.downloads = const [],
   });
 
   /// `0.2.0`, without a leading `v`.
@@ -50,8 +52,29 @@ class AppRelease {
   /// The GitHub release page, for the notes.
   final String notesUrl;
 
-  /// The APK to offer, or null on a release that carries none.
-  final ReleaseDownload? download;
+  /// The release's APKs, in the Hub's order: the universal build first, the one that installs on any
+  /// device. All of them are kept, and so cached, rather than the one this phone wants: a backup
+  /// can put the cached answer on a different phone.
+  final List<ReleaseDownload> downloads;
+
+  /// The APK to offer a phone that runs [abi], or null on a release that carries none.
+  ///
+  /// The build for that ABI alone when there is one. It is the same app at about a third of the
+  /// size, and since every APK of a release has the same version code, it installs over the
+  /// universal build just as well as the other way round. Anything else gets the universal build.
+  ReleaseDownload? downloadFor(Abi abi) {
+    final suffix = switch (abi) {
+      Abi.androidArm64 => '-arm64-v8a.apk',
+      Abi.androidArm => '-armeabi-v7a.apk',
+      _ => null,
+    };
+    if (suffix != null) {
+      for (final download in downloads) {
+        if (download.filename.toLowerCase().endsWith(suffix)) return download;
+      }
+    }
+    return downloads.firstOrNull;
+  }
 
   static AppRelease? fromJson(Object? value) {
     if (value is! Map) return null;
@@ -60,10 +83,10 @@ class AppRelease {
     final notes = json['notes_url'];
     if (version is! String || notes is! String) return null;
 
-    final downloads = json['downloads'];
-    ReleaseDownload? first;
-    if (downloads is List) {
-      for (final entry in downloads) {
+    final entries = json['downloads'];
+    final downloads = <ReleaseDownload>[];
+    if (entries is List) {
+      for (final entry in entries) {
         if (entry is! Map) continue;
         final row = entry.cast<String, Object?>();
         final url = row['url'];
@@ -71,21 +94,22 @@ class AppRelease {
         if (url is! String || filename is! String) continue;
         if (!filename.toLowerCase().endsWith('.apk')) continue;
         final size = row['size_bytes'];
-        first = ReleaseDownload(
-          filename: filename,
-          url: url,
-          sizeBytes: size is int ? size : 0,
+        downloads.add(
+          ReleaseDownload(
+            filename: filename,
+            url: url,
+            sizeBytes: size is int ? size : 0,
+          ),
         );
-        break;
       }
     }
-    return AppRelease(version: version, notesUrl: notes, download: first);
+    return AppRelease(version: version, notesUrl: notes, downloads: downloads);
   }
 
   Map<String, Object?> toJson() => {
     'version': version,
     'notes_url': notesUrl,
-    'downloads': [if (download != null) download!.toJson()],
+    'downloads': [for (final download in downloads) download.toJson()],
   };
 }
 
@@ -101,6 +125,14 @@ typedef ReleaseFeed = Future<AppRelease?> Function();
 ReleaseFeed hubReleaseFeed(HubClient hub) =>
     () =>
         hub.get('/v1/mobile/latest', AppRelease.fromJson, authenticated: false);
+
+/// The feed answered, but with no release in it.
+///
+/// What the Hub serves while GitHub is out of its reach: a well-formed document whose version is
+/// empty. It is a failed read rather than news, and must not pass for "nothing newer".
+class NoReleaseException implements Exception {
+  const NoReleaseException();
+}
 
 /// Decides whether to prompt, and remembers what has been said no to.
 ///
@@ -139,24 +171,19 @@ class UpdateChecker {
   /// The newest version the user has said no to.
   static const dismissedKey = 'update.dismissed';
 
+  /// Whether [interval] has passed since the feed was last read.
+  Future<bool> isDue() async {
+    final checkedAt = int.tryParse(await read(checkedAtKey) ?? '') ?? 0;
+    return now() - checkedAt >= interval.inMilliseconds;
+  }
+
   /// The release to offer, or null when there is nothing to say.
-  ///
-  /// [force] skips the interval — what a "check now" control would call.
-  Future<AppRelease?> check({bool force = false}) async {
+  Future<AppRelease?> check() async {
     var release = AppRelease.fromJson(_decode(await read(latestKey)));
 
-    final checkedAt = int.tryParse(await read(checkedAtKey) ?? '') ?? 0;
-    if (force || now() - checkedAt >= interval.inMilliseconds) {
+    if (await isDue()) {
       try {
-        final fetched = await fetch();
-        if (fetched != null) {
-          release = fetched;
-          await write(latestKey, jsonEncode(fetched.toJson()));
-          // Stamped only on a successful read. A Hub that is unreachable — which on a phone is the
-          // normal case, not the exception — is retried on the next launch rather than locked out
-          // for a day by its own failure.
-          await write(checkedAtKey, now().toString());
-        }
+        release = await _readFeed();
       } on Object {
         // Nothing to report and nothing to say: an update check is the one background errand that
         // must never surface an error at somebody. The cached answer, if there is one, still
@@ -178,6 +205,33 @@ class UpdateChecker {
       return null;
     }
     return release;
+  }
+
+  /// The release that is newer than this install, or null when this install is the newest.
+  ///
+  /// What the button in settings calls, so it differs from [check] in every way that asking on
+  /// purpose differs from being told. It reads the feed whatever [interval] says; it offers a
+  /// version that was declined before; and it throws when the feed cannot be read, because
+  /// "you're on the latest version" is not something to say on a guess.
+  Future<AppRelease?> checkNow() async {
+    final release = await _readFeed();
+    return isNewer(candidate: release.version, current: currentVersion)
+        ? release
+        : null;
+  }
+
+  /// Reads the feed and remembers its answer.
+  Future<AppRelease> _readFeed() async {
+    final fetched = await fetch();
+    if (fetched == null || SemVer.tryParse(fetched.version) == null) {
+      throw const NoReleaseException();
+    }
+    await write(latestKey, jsonEncode(fetched.toJson()));
+    // Stamped only on a successful read. A Hub that is unreachable — which on a phone is the
+    // normal case, not the exception — is retried on the next launch rather than locked out for a
+    // day by its own failure.
+    await write(checkedAtKey, now().toString());
+    return fetched;
   }
 
   /// Records that this version was declined.
@@ -203,6 +257,12 @@ final appVersionProvider = FutureProvider<String>(
   (ref) async => (await PackageInfo.fromPlatform()).version,
 );
 
+/// What this phone runs the app as, which is what its next APK has to be built for.
+///
+/// The ABI of this process rather than the best one the phone has: what is running now is proof
+/// that the phone runs it. Overridden in tests, which run on a computer.
+final deviceAbiProvider = Provider<Abi>((ref) => Abi.current());
+
 /// The release feed of the active hub, or null when there is no hub to ask.
 final releaseFeedProvider = Provider<ReleaseFeed?>((ref) {
   final hub = ref.watch(hubClientProvider);
@@ -218,9 +278,10 @@ final openExternalUrlProvider = Provider<Future<void> Function(Uri)>(
 
 /// The update to offer right now, or null.
 ///
-/// Built when the gate first watches it, which is on launch; the once-a-day rule lives in
-/// [UpdateChecker] rather than in a timer, because a phone app is launched far more often than it
-/// is left running for a day.
+/// Built when the gate first watches it, which is on launch, and looked at again whenever the app
+/// comes back to the foreground: while the audio service runs, it keeps the app alive after it is
+/// closed, so opening it again is often not a launch at all. The once-a-day rule lives in
+/// [UpdateChecker] rather than in a timer, so neither of them asks more often than that.
 final updateProvider = AsyncNotifierProvider<UpdateController, AppRelease?>(
   UpdateController.new,
 );
@@ -230,8 +291,12 @@ class UpdateController extends AsyncNotifier<AppRelease?> {
 
   @override
   Future<AppRelease?> build() async {
+    _checker = null;
     final feed = ref.watch(releaseFeedProvider);
     if (feed == null) return null;
+
+    final lifecycle = AppLifecycleListener(onResume: _onResume);
+    ref.onDispose(lifecycle.dispose);
 
     final kv = ref.watch(kvDaoProvider);
     final checker = UpdateChecker(
@@ -243,6 +308,35 @@ class UpdateController extends AsyncNotifier<AppRelease?> {
     );
     _checker = checker;
     return checker.check();
+  }
+
+  /// The app is back on screen, which is as close to a launch as a day of music gets.
+  Future<void> _onResume() async {
+    final checker = _checker;
+    // Still loading means the launch's own check is on its way.
+    if (checker == null || state.isLoading || !await checker.isDue()) return;
+    final release = await checker.check();
+    // Still due: the feed could not be read, so there is no news — and putting the cached release
+    // back up would undo a swipe every time somebody came back to the app offline.
+    if (await checker.isDue()) return;
+    // Another hub took over while this one was being asked, or the app is gone.
+    if (!ref.mounted || !identical(checker, _checker)) return;
+    state = AsyncData(release);
+  }
+
+  /// Asks now, and puts the prompt up when there is something newer.
+  ///
+  /// Returns that release, or null when this install is the newest. Throws when the feed could not
+  /// be read, which the button has to say out loud.
+  Future<AppRelease?> checkNow() async {
+    // The launch's check first: it is what makes the checker, and its answer must not land on top
+    // of this one.
+    await future;
+    final checker = _checker;
+    if (checker == null) throw const NoReleaseException();
+    final release = await checker.checkNow();
+    if (identical(checker, _checker)) state = AsyncData(release);
+    return release;
   }
 
   /// Takes the prompt off screen for this launch without recording a refusal.
