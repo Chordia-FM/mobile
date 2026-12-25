@@ -214,7 +214,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21" # the same as the release job
       # Gradle resolves the Android plugin, the Kotlin plugin and every plugin AAR on a cold
       # runner, which is nearly all of this job's four minutes -- `flutter-action`'s own cache
       # covers the Flutter SDK and the pub cache, and nothing under `~/.gradle`.
@@ -240,9 +240,9 @@ jobs:
           # `pubspec.lock` is in the key because the resolved plugin set decides which AARs
           # Gradle pulls, and `FLUTTER_VERSION` because the embedding and the engine artifacts
           # are versioned with the SDK. Only the trailing hash relaxes on fallback.
-          key: gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk17-flutter${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          key: gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk21-flutter${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: |
-            gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk17-flutter${{ env.FLUTTER_VERSION }}-
+            gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk21-flutter${{ env.FLUTTER_VERSION }}-
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -290,7 +290,9 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "17"
+          # A release build runs Android's lint, which needs Java 21 with Android plugin 9.3: on 17
+          # it crashes with `NoSuchMethodError`. A debug build skips lint, so `build` cannot show it.
+          java-version: "21"
       # Gradle resolves the Android plugin, the Kotlin plugin and every plugin AAR on a cold
       # runner, which is nearly all of this job's four minutes -- `flutter-action`'s own cache
       # covers the Flutter SDK and the pub cache, and nothing under `~/.gradle`.
@@ -316,7 +318,7 @@ jobs:
           # `pubspec.lock` is in the key because the resolved plugin set decides which AARs
           # Gradle pulls, and `FLUTTER_VERSION` because the embedding and the engine artifacts
           # are versioned with the SDK. Only the trailing hash relaxes on fallback.
-          key: gradle-prod-${{ runner.os }}-${{ runner.arch }}-jdk17-flutter${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          key: gradle-prod-${{ runner.os }}-${{ runner.arch }}-jdk21-flutter${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           # First fallback relaxes only the trailing hash. The second relaxes the dev/prod
           # partition as well: releases are rare enough that their own entry is usually evicted,
           # and the dev entry the push/PR runs keep warm is the same content-addressed module
@@ -324,8 +326,8 @@ jobs:
           # downloads. Everything identifying the toolchain -- os, arch, JDK, Flutter version --
           # stays pinned in both.
           restore-keys: |
-            gradle-prod-${{ runner.os }}-${{ runner.arch }}-jdk17-flutter${{ env.FLUTTER_VERSION }}-
-            gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk17-flutter${{ env.FLUTTER_VERSION }}-
+            gradle-prod-${{ runner.os }}-${{ runner.arch }}-jdk21-flutter${{ env.FLUTTER_VERSION }}-
+            gradle-dev-${{ runner.os }}-${{ runner.arch }}-jdk21-flutter${{ env.FLUTTER_VERSION }}-
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -341,6 +343,9 @@ jobs:
           # `package_info_plus` reads back on the device, or the in-app update check compares two
           # different numbers and either never prompts or prompts forever.
           echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          # The number Android compares, which refuses any update to a lower one. The per-ABI APKs
+          # up to v0.1.6 went as high as 2050, so every release has to stay above that.
+          echo "code=$((10000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
       - name: Restore the release keystore
         env:
@@ -373,7 +378,7 @@ jobs:
           -t lib/main_prod.dart
           --dart-define-from-file=../env/prod.json
           --build-name=${{ steps.version.outputs.number }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ steps.version.outputs.code }}
       - name: Collect it
         run: |
           set -euo pipefail
@@ -395,7 +400,7 @@ jobs:
           -t lib/main_prod.dart
           --dart-define-from-file=../env/prod.json
           --build-name=${{ steps.version.outputs.number }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ steps.version.outputs.code }}
       - name: Collect them, and checksum the lot
         run: |
           set -euo pipefail
@@ -407,6 +412,21 @@ jobs:
           # downloaded the files into.
           cd release && sha256sum chordia-*.apk > SHA256SUMS
           cat SHA256SUMS
+
+      # The update prompt offers the universal APK to everybody, also to somebody who installed a
+      # per-ABI one. Up to v0.1.6 that one had a lower code, and Android turned the update away with
+      # nothing but "App not installed".
+      - name: Every APK has the same version code
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          for apk in release/chordia-*.apk; do
+            code=$("$aapt2" dump badging "$apk" | sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p")
+            echo "$apk $code"
+            [ "$code" = "$CODE" ] || { echo "::error::$apk has version code '$code' instead of $CODE"; exit 1; }
+          done
 
       - name: Publish the GitHub release
         env:
