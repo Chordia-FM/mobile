@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 
 import 'package:chordia_api/chordia_api.dart';
 import 'package:chordia_db/chordia_db.dart';
@@ -26,12 +27,37 @@ const _day = 24 * 60 * 60 * 1000;
 AppRelease release(String version) => AppRelease(
   version: version,
   notesUrl: 'https://example.invalid/releases/v$version',
-  download: const ReleaseDownload(
-    filename: 'chordia-universal.apk',
-    url: 'https://example.invalid/chordia-universal.apk',
-    sizeBytes: 41000000,
-  ),
+  downloads: const [
+    ReleaseDownload(
+      filename: 'chordia-universal.apk',
+      url: 'https://example.invalid/chordia-universal.apk',
+      sizeBytes: 41000000,
+    ),
+  ],
 );
+
+/// The feed's answer for a release as CI publishes it, in the Hub's order, with a file among the
+/// APKs that is none.
+const _fullFeed = '''
+{
+  "version": "1.1.0",
+  "notes_url": "https://example.invalid/notes",
+  "published_at": 1787039385000,
+  "checksums_url": "https://example.invalid/SHA256SUMS",
+  "downloads": [
+    {"platform": "android_apk", "filename": "chordia-1.1.0-universal-mapping.txt",
+     "url": "https://example.invalid/mapping.txt", "size_bytes": 900},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-universal.apk",
+     "url": "https://example.invalid/universal.apk", "size_bytes": 76000000},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-arm64-v8a.apk",
+     "url": "https://example.invalid/arm64.apk", "size_bytes": 27000000},
+    {"platform": "android_apk", "filename": "chordia-1.1.0-armeabi-v7a.apk",
+     "url": "https://example.invalid/arm32.apk", "size_bytes": 25000000}
+  ]
+}
+''';
+
+AppRelease fullRelease() => AppRelease.fromJson(jsonDecode(_fullFeed))!;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -122,7 +148,10 @@ void main() {
           .check();
 
       expect(found?.version, '1.1.0');
-      expect(found?.download?.url, endsWith('chordia-universal.apk'));
+      expect(
+        found?.downloadFor(Abi.androidArm64)?.url,
+        endsWith('chordia-universal.apk'),
+      );
       // Cached, so the next launch knows about it without spending another GitHub request.
       expect(store.values[UpdateChecker.latestKey], isNotNull);
       expect(store.values[UpdateChecker.checkedAtKey], isNotNull);
@@ -230,27 +259,52 @@ void main() {
   });
 
   group('the release the Hub sends', () {
-    test('the first APK is the one offered, and other assets are skipped', () {
-      final parsed = AppRelease.fromJson(
-        jsonDecode('''
-        {
-          "version": "0.2.0",
-          "notes_url": "https://example.invalid/notes",
-          "published_at": 1787039385000,
-          "checksums_url": "https://example.invalid/SHA256SUMS",
-          "downloads": [
-            {"platform": "android_apk", "filename": "chordia-0.2.0-universal.apk",
-             "url": "https://example.invalid/u.apk", "size_bytes": 41000000},
-            {"platform": "android_apk", "filename": "chordia-0.2.0-arm64-v8a.apk",
-             "url": "https://example.invalid/a.apk", "size_bytes": 23000000}
-          ]
-        }
-        '''),
+    test('its APKs are read in order, and other assets are skipped', () {
+      final parsed = fullRelease();
+      expect(parsed.version, '1.1.0');
+      expect(
+        [for (final d in parsed.downloads) (d.filename, d.sizeBytes)],
+        [
+          ('chordia-1.1.0-universal.apk', 76000000),
+          ('chordia-1.1.0-arm64-v8a.apk', 27000000),
+          ('chordia-1.1.0-armeabi-v7a.apk', 25000000),
+        ],
       );
+    });
 
-      expect(parsed?.version, '0.2.0');
-      expect(parsed?.download?.url, 'https://example.invalid/u.apk');
-      expect(parsed?.download?.sizeBytes, 41000000);
+    test('each phone is offered the APK built for it', () {
+      String? offered(Abi abi) => fullRelease().downloadFor(abi)?.url;
+      expect(offered(Abi.androidArm64), 'https://example.invalid/arm64.apk');
+      expect(offered(Abi.androidArm), 'https://example.invalid/arm32.apk');
+      // No build of its own, as on an emulator: the universal one carries this code too.
+      expect(offered(Abi.androidX64), 'https://example.invalid/universal.apk');
+    });
+
+    test('without a build for the phone, it is offered the universal one', () {
+      // Also what a cached answer from before the app kept every APK looks like.
+      expect(
+        release('1.1.0').downloadFor(Abi.androidArm64)?.filename,
+        'chordia-universal.apk',
+      );
+      expect(_emptyFeed.downloadFor(Abi.androidArm64), isNull);
+    });
+
+    test('the cached answer still knows every APK', () async {
+      final store = _Store();
+      UpdateChecker checker() =>
+          store.checker(current: '1.0.0', feed: fullRelease());
+      await checker().check();
+      expect(await checker().isDue(), isFalse);
+
+      final cached = await checker().check();
+      expect(
+        cached?.downloadFor(Abi.androidArm64)?.url,
+        'https://example.invalid/arm64.apk',
+      );
+      expect(
+        cached?.downloadFor(Abi.androidX64)?.url,
+        'https://example.invalid/universal.apk',
+      );
     });
 
     test('a platform value this build has never heard of is not an error', () {
@@ -268,7 +322,10 @@ void main() {
         }
         '''),
       );
-      expect(parsed?.download?.url, 'https://example.invalid/x.apk');
+      expect(
+        parsed?.downloadFor(Abi.androidArm64)?.url,
+        'https://example.invalid/x.apk',
+      );
     });
 
     test('an empty feed is nothing to say, not something to prompt', () async {
@@ -588,6 +645,25 @@ void main() {
       expect(await database.kvDao.read(UpdateChecker.dismissedKey), '1.1.0');
     });
 
+    testWidgets('it names and downloads the file that fits the phone', (
+      tester,
+    ) async {
+      final app = await _App.pump(
+        tester,
+        feed: () async => fullRelease(),
+        abi: Abi.androidArm64,
+      );
+      expect(
+        find.textContaining('chordia-1.1.0-arm64-v8a.apk'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('25.7 MB'), findsOneWidget);
+
+      await tester.tap(find.text('Download'));
+      await app.settle();
+      expect(app.opened.single.toString(), 'https://example.invalid/arm64.apk');
+    });
+
     testWidgets('nothing is drawn when the running build is current', (
       tester,
     ) async {
@@ -633,6 +709,7 @@ class _App {
   static Future<_App> pump(
     WidgetTester tester, {
     required ReleaseFeed feed,
+    Abi? abi,
   }) async {
     final database = ChordiaDatabase(NativeDatabase.memory());
     addTearDown(database.close);
@@ -644,6 +721,7 @@ class _App {
           databaseProvider.overrideWithValue(database),
           appVersionProvider.overrideWith((ref) async => '1.0.0'),
           releaseFeedProvider.overrideWithValue(feed),
+          if (abi != null) deviceAbiProvider.overrideWithValue(abi),
           openExternalUrlProvider.overrideWithValue((url) async {
             opened.add(url);
           }),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 
 import 'package:chordia_api/chordia_api.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
@@ -36,13 +37,13 @@ class ReleaseDownload {
 /// a year. The generated model rejects a `platform` value it does not know, so the day the release
 /// feed grows a variant, every old install would start throwing here — in the exact code path whose
 /// job is to tell those installs there is something newer. This reads the three fields the prompt
-/// draws and ignores everything else, including `platform`: the Hub already orders the APKs so the
-/// universal build, the one that installs on any device, comes first.
+/// draws and ignores everything else, including `platform`: which phone an APK is for is in its
+/// filename.
 class AppRelease {
   const AppRelease({
     required this.version,
     required this.notesUrl,
-    this.download,
+    this.downloads = const [],
   });
 
   /// `0.2.0`, without a leading `v`.
@@ -51,8 +52,29 @@ class AppRelease {
   /// The GitHub release page, for the notes.
   final String notesUrl;
 
-  /// The APK to offer, or null on a release that carries none.
-  final ReleaseDownload? download;
+  /// The release's APKs, in the Hub's order: the universal build first, the one that installs on any
+  /// device. All of them are kept, and so cached, rather than the one this phone wants: a backup
+  /// can put the cached answer on a different phone.
+  final List<ReleaseDownload> downloads;
+
+  /// The APK to offer a phone that runs [abi], or null on a release that carries none.
+  ///
+  /// The build for that ABI alone when there is one. It is the same app at about a third of the
+  /// size, and since every APK of a release has the same version code, it installs over the
+  /// universal build just as well as the other way round. Anything else gets the universal build.
+  ReleaseDownload? downloadFor(Abi abi) {
+    final suffix = switch (abi) {
+      Abi.androidArm64 => '-arm64-v8a.apk',
+      Abi.androidArm => '-armeabi-v7a.apk',
+      _ => null,
+    };
+    if (suffix != null) {
+      for (final download in downloads) {
+        if (download.filename.toLowerCase().endsWith(suffix)) return download;
+      }
+    }
+    return downloads.firstOrNull;
+  }
 
   static AppRelease? fromJson(Object? value) {
     if (value is! Map) return null;
@@ -61,10 +83,10 @@ class AppRelease {
     final notes = json['notes_url'];
     if (version is! String || notes is! String) return null;
 
-    final downloads = json['downloads'];
-    ReleaseDownload? first;
-    if (downloads is List) {
-      for (final entry in downloads) {
+    final entries = json['downloads'];
+    final downloads = <ReleaseDownload>[];
+    if (entries is List) {
+      for (final entry in entries) {
         if (entry is! Map) continue;
         final row = entry.cast<String, Object?>();
         final url = row['url'];
@@ -72,21 +94,22 @@ class AppRelease {
         if (url is! String || filename is! String) continue;
         if (!filename.toLowerCase().endsWith('.apk')) continue;
         final size = row['size_bytes'];
-        first = ReleaseDownload(
-          filename: filename,
-          url: url,
-          sizeBytes: size is int ? size : 0,
+        downloads.add(
+          ReleaseDownload(
+            filename: filename,
+            url: url,
+            sizeBytes: size is int ? size : 0,
+          ),
         );
-        break;
       }
     }
-    return AppRelease(version: version, notesUrl: notes, download: first);
+    return AppRelease(version: version, notesUrl: notes, downloads: downloads);
   }
 
   Map<String, Object?> toJson() => {
     'version': version,
     'notes_url': notesUrl,
-    'downloads': [if (download != null) download!.toJson()],
+    'downloads': [for (final download in downloads) download.toJson()],
   };
 }
 
@@ -233,6 +256,12 @@ class UpdateChecker {
 final appVersionProvider = FutureProvider<String>(
   (ref) async => (await PackageInfo.fromPlatform()).version,
 );
+
+/// What this phone runs the app as, which is what its next APK has to be built for.
+///
+/// The ABI of this process rather than the best one the phone has: what is running now is proof
+/// that the phone runs it. Overridden in tests, which run on a computer.
+final deviceAbiProvider = Provider<Abi>((ref) => Abi.current());
 
 /// The release feed of the active hub, or null when there is no hub to ask.
 final releaseFeedProvider = Provider<ReleaseFeed?>((ref) {
